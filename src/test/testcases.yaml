@@ -347,6 +347,12 @@ testcases:
         control=0xffff, payload = 0123456789abcdef0123456789abcdef)
     will_fail: true
 
+  - name: eth-42-nok
+    input:
+      - 'eth(dmac=*, payload=*)'
+      - 'eth(dmac=333)'
+    expected_output: Invalid parameter value
+
   - name: arp-1--ok
     input:
       - arp(dip=10.20.30.40)

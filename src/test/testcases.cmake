@@ -187,6 +187,10 @@ add_test(NAME "eth-41--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.
 set_tests_properties("eth-41--nok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("eth-41--nok" PROPERTIES WILL_FAIL TRUE)
 
+add_test(NAME "eth-42-nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=*, payload=*)" "eth(dmac=333)")
+set_tests_properties("eth-42-nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("eth-42-nok" PROPERTIES PASS_REGULAR_EXPRESSION "Invalid parameter value")
+
 add_test(NAME "arp-1--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "arp(dip=10.20.30.40)")
 set_tests_properties("arp-1--ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("arp-1--ok" PROPERTIES PASS_REGULAR_EXPRESSION "ffffffffffff8023456789ab080600010800060400018023456789ab010203040000000000000a141e28")

@@ -9,6 +9,7 @@ _UNRELEASED_, Andreas Martin <netnag@mailbox.org>
 
 ## Fixed
 - compiler: Fixed parse error reporting of multiline instructions
+- compiler: Fixed segmentation fault when multiple instructions are parsed and a later instruction contains a syntax error
 
 
 ## Removed
