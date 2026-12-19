@@ -19,6 +19,7 @@
 
 #define __STDC_FORMAT_MACROS
 #include <inttypes.h>
+#include <cstdio>
 #include <cstring>
 #include <cstdint>
 #include <stdexcept>
@@ -428,16 +429,29 @@ void cTcpPump::printParseError (const ParseException &e) const
         if (underline > 0)
             b.assign(underline - 1, '~');
     }
+
+    const char* bold = Console::StartColor (Console::Bold);
+    const char* boldRed = Console::StartColor (Console::BoldRed);
+    const char* boldGreen = Console::StartColor (Console::BoldGreen);
+    const char* reset = Console::ResetColor ();
+
     if (e.details())
-        Console::PrintError ("%td: error: %s '%s'\n  %s\n  %s^%s\n", column, e.errorMsg (), e.details (), instruction.c_str(), s.c_str(), b.c_str());
+        Console::PrintError ("%s%td:%s %serror:%s %s%s '%s'%s\n  %s\n  %s%s^%s%s\n",
+                bold, column, reset, boldRed, reset, bold, e.errorMsg (), e.details (), reset,
+                instruction.c_str(), s.c_str(), boldGreen, b.c_str(), reset);
     else
-        Console::PrintError ("%td: error: %s\n  %s\n  %s^%s\n", column, e.errorMsg (), instruction.c_str(), s.c_str(), b.c_str());
+        Console::PrintError ("%s%td:%s %serror:%s %s%s%s\n  %s\n  %s%s^%s%s\n",
+                bold, column, reset, boldRed, reset, bold, e.errorMsg (), reset,
+                instruction.c_str(), s.c_str(), boldGreen, b.c_str(), reset);
 }
 
 
 void cTcpPump::printFileParseError (const FileParseException &e) const
 {
-    Console::PrintError ("%s:%d:", e.filePath(), e.lineNumber());
+    const char* bold = Console::StartColor (Console::Bold);
+    const char* reset = Console::ResetColor ();
+
+    Console::PrintError ("%s%s:%d:%s", bold, e.filePath(), e.lineNumber(), reset);
 
     if (e.instruction())
         printParseError (e);
