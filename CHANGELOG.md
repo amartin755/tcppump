@@ -2,13 +2,14 @@
 _UNRELEASED_, Andreas Martin <netnag@mailbox.org>
 
 ## Added
--
+- compiler: Print column number of syntax errors
 
 ## Changed
 -
 
 ## Fixed
--
+- compiler: Fixed parse error reporting of multiline instructions
+
 
 ## Removed
 -

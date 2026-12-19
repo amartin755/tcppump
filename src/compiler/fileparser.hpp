@@ -61,7 +61,9 @@ class FileParseException : public ParseException
 {
 public:
     FileParseException (const char* file, int lineNbr, const char* inst, const char* errMsg, const char* details, const char* errBegin, int errLen) :
-        ParseException(inst, errMsg, details, errBegin, errLen), m_lineNbr (lineNbr), m_file (file)
+        ParseException(inst, errMsg, details, errBegin, errLen),
+        m_lineNbr (errorLineNumber (lineNbr, inst, errBegin)),
+        m_file (file)
     {
     }
     int lineNumber () const
@@ -73,6 +75,21 @@ public:
         return m_file;
     }
 private:
+    // The parser reports the line where the instruction ends, so offset it by
+    // the newlines before the error token to get the error's source line.
+    static int errorLineNumber (int instructionEndLine, const char* instruction, const char* errorBegin)
+    {
+        int precedingNewlines = 0;
+        if (!instruction || !errorBegin)
+            return instructionEndLine;
+        for (const char* p = instruction; p < errorBegin && *p; ++p)
+        {
+            if (*p == '\n')
+                precedingNewlines++;
+        }
+        return instructionEndLine - precedingNewlines;
+    }
+
     int m_lineNbr;
     const char* m_file;
 };

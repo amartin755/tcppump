@@ -389,24 +389,55 @@ void cTcpPump::printParseError (const ParseException &e) const
 {
     BUG_ON (!e.errorMsg());
     BUG_ON (!e.instruction());
-    std::string s, b;
-    if (e.instruction() && e.errorBegin())
+    const char* lineBegin = e.instruction();
+    const char* lineEnd = e.instruction();
+    std::ptrdiff_t column = 1;
+
+    if (e.errorBegin())
     {
         BUG_ON ((e.errorBegin() - e.instruction()) < 0);
-        s.assign(e.errorBegin() - e.instruction(), ' ');
+
+        // Find the source line containing the error token.
+        lineBegin = e.errorBegin();
+        while (lineBegin > e.instruction() && lineBegin[-1] != '\n')
+            lineBegin--;
+
+        lineEnd = e.errorBegin();
+        while (*lineEnd && *lineEnd != '\n')
+            lineEnd++;
+
+        column = e.errorBegin() - lineBegin + 1;
     }
-    if (e.errorLen())
-        b.assign(e.errorLen()-1, '~');
-    if (e.details())
-        Console::PrintError ("error: %s '%s'\n  %s\n  %s^%s\n", e.errorMsg (), e.details (), e.instruction (), s.c_str(), b.c_str());
     else
-        Console::PrintError ("error: %s\n  %s\n  %s^%s\n", e.errorMsg (), e.instruction (), s.c_str(), b.c_str());
+    {
+        lineEnd = e.instruction();
+        while (*lineEnd && *lineEnd != '\n')
+            lineEnd++;
+    }
+
+    std::string instruction (lineBegin, lineEnd);
+    std::string s (column > 0 ? (size_t)(column - 1) : 0, ' ');
+    std::string b;
+    if (e.errorLen())
+    {
+        // Do not extend the underline past the end of the displayed source line.
+        size_t remaining = instruction.size() - (size_t)(column - 1);
+        size_t underline = (size_t)e.errorLen();
+        if (underline > remaining)
+            underline = remaining;
+        if (underline > 0)
+            b.assign(underline - 1, '~');
+    }
+    if (e.details())
+        Console::PrintError ("%td: error: %s '%s'\n  %s\n  %s^%s\n", column, e.errorMsg (), e.details (), instruction.c_str(), s.c_str(), b.c_str());
+    else
+        Console::PrintError ("%td: error: %s\n  %s\n  %s^%s\n", column, e.errorMsg (), instruction.c_str(), s.c_str(), b.c_str());
 }
 
 
 void cTcpPump::printFileParseError (const FileParseException &e) const
 {
-    Console::PrintError ("%s (line %d) ", e.filePath(), e.lineNumber());
+    Console::PrintError ("%s:%d:", e.filePath(), e.lineNumber());
 
     if (e.instruction())
         printParseError (e);
