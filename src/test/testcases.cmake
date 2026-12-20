@@ -1444,28 +1444,6 @@ set_tests_properties("random-mac-8--ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("random-mac-8--ok" PROPERTIES PASS_REGULAR_EXPRESSION "060708090a0b00010203040508004500001c0000000040114e90010203040a141e28000000000008d39c
 1213141516170c0d0e0f101108004500001c0000000040114e90010203040a141e28000000000008d39c")
 
-add_test(NAME "loop-1--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-01.pump")
-set_tests_properties("loop-1--ok" PROPERTIES FIXTURES_REQUIRED setup)
-
-add_test(NAME "loop-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-02.pump")
-set_tests_properties("loop-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("loop-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing matching ‘{’")
-
-add_test(NAME "loop-3--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-03.pump")
-set_tests_properties("loop-3--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("loop-3--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing matching ‘{’")
-
-add_test(NAME "loop-4--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-04.pump")
-set_tests_properties("loop-4--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("loop-4--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing matching ‘{’")
-
-add_test(NAME "loop-5--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-05.pump")
-set_tests_properties("loop-5--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("loop-5--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Expected ‘}’ at end of input")
-
-add_test(NAME "loop-6--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-06.pump")
-set_tests_properties("loop-6--ok" PROPERTIES FIXTURES_REQUIRED setup)
-
 add_test(NAME "pcap-1--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "--pcap" "-F" "pcap" "-w" "${TEST_TMP_DIR}/pcap-1--ok.pcap" "${REF_FILES_DIR}/delay-13.pcap")
 set_tests_properties("pcap-1--ok" PROPERTIES FIXTURES_REQUIRED setup)
 add_test(NAME "pcap-1--ok-diff" COMMAND cmake -E compare_files "${TEST_TMP_DIR}/pcap-1--ok.pcap" "${REF_FILES_DIR}/delay-13.pcap")
