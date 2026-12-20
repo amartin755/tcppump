@@ -49,10 +49,13 @@ jobs:
 
     - name: Install Build Dependencies
       run: |
+        if [ "${{ matrix.architecture }}" = "x86" ]; then
+          sudo dpkg --add-architecture i386
+        fi
         sudo apt-get update
         sudo apt-get --assume-yes install libpcap-dev
         if [ "${{ matrix.architecture }}" = "x86" ]; then
-          sudo apt-get --assume-yes install gcc-multilib g++-multilib libpcap-dev:i386
+          sudo apt-get --assume-yes install gcc-multilib g++-multilib libpcap0.8-dev:i386
         fi
 
     - name: Configure, build and test
