@@ -436,12 +436,12 @@ void cTcpPump::printParseError (const ParseException &e) const
     const char* reset = Console::ResetColor ();
 
     if (e.details())
-        Console::PrintError ("%s%td:%s %serror:%s %s%s '%s'%s\n  %s\n  %s%s^%s%s\n",
-                bold, column, reset, boldRed, reset, bold, e.errorMsg (), e.details (), reset,
+        Console::PrintError ("%s%td:%td:%s %serror:%s %s%s '%s'%s\n  %s\n  %s%s^%s%s\n",
+                bold, column, column + b.size(), reset, boldRed, reset, bold, e.errorMsg (), e.details (), reset,
                 instruction.c_str(), s.c_str(), boldGreen, b.c_str(), reset);
     else
-        Console::PrintError ("%s%td:%s %serror:%s %s%s%s\n  %s\n  %s%s^%s%s\n",
-                bold, column, reset, boldRed, reset, bold, e.errorMsg (), reset,
+        Console::PrintError ("%s%td:%td:%s %serror:%s %s%s%s\n  %s\n  %s%s^%s%s\n",
+                bold, column, column + b.size(), reset, boldRed, reset, bold, e.errorMsg (), reset,
                 instruction.c_str(), s.c_str(), boldGreen, b.c_str(), reset);
 }
 
