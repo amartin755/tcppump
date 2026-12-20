@@ -29,7 +29,17 @@ jobs:
       matrix:
         os: [ubuntu-latest, ubuntu-22.04, ubuntu-24.04-arm]
         toolchain: [GCC, CLANG]
-    name: ${{ matrix.os }}/${{ matrix.toolchain }}
+        architecture: [x64, x86, arm64]
+        exclude:
+          - os: ubuntu-latest
+            architecture: arm64
+          - os: ubuntu-22.04
+            architecture: arm64
+          - os: ubuntu-24.04-arm
+            architecture: x64
+          - os: ubuntu-24.04-arm
+            architecture: x86
+    name: ${{ matrix.os }}/${{ matrix.toolchain }}/${{ matrix.architecture }}
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -38,19 +48,28 @@ jobs:
         submodules: 'true'
 
     - name: Install Build Dependencies
-      # install libpcap and its development files
-      run: sudo apt-get --assume-yes install libpcap-dev
+      run: |
+        sudo apt-get update
+        sudo apt-get --assume-yes install libpcap-dev
+        if [ "${{ matrix.architecture }}" = "x86" ]; then
+          sudo apt-get --assume-yes install gcc-multilib g++-multilib libpcap-dev:i386
+        fi
 
     - name: Configure, build and test
       working-directory: ${{github.workspace}}
       run: |
+        if [ "${{ matrix.architecture }}" = "x86" ]; then
+          export CFLAGS="-m32"
+          export CXXFLAGS="-m32"
+          export LDFLAGS="-m32"
+        fi
         scripts/build-and-test-${{ matrix.toolchain }}.sh
 
     - name: Upload logfiles
       uses: actions/upload-artifact@v7
       if: always()
       with:
-        name: logfiles-${{ matrix.os }}-${{ matrix.toolchain }}
+        name: logfiles-${{ matrix.os }}-${{ matrix.toolchain }}-${{ matrix.architecture }}
         path: |
           ${{github.workspace}}/build/CMakeFiles/CMakeError.log
           ${{github.workspace}}/build/CMakeFiles/CMakeOutput.log
@@ -63,8 +82,14 @@ jobs:
         os: [windows-latest, windows-2022]
 #        build: [Release, Debug]
         build: [Release]
-        toolchain: [msvc, ucrt64, mingw32, clang64]
-    name: ${{ matrix.os }}/${{ matrix.toolchain }}/${{ matrix.build }}
+        toolchain: [msvc, ucrt64, clang64]
+        architecture: [x64, x86]
+        exclude:
+          - toolchain: ucrt64
+            architecture: x86
+          - toolchain: clang64
+            architecture: x86
+    name: ${{ matrix.os }}/${{ matrix.toolchain }}/${{ matrix.architecture }}/${{ matrix.build }}
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -136,7 +161,8 @@ jobs:
       if: matrix.toolchain == 'msvc'
       id: ctest_step2
       run: |
-        cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build }} -DTEST_NET_ADAPTER="${{ steps.get_adapter.outputs.adapter_name }}"
+        $platform = if ("${{ matrix.architecture }}" -eq "x86") { "Win32" } else { "x64" }
+        cmake -B build -A $platform -DCMAKE_BUILD_TYPE=${{ matrix.build }} -DTEST_NET_ADAPTER="${{ steps.get_adapter.outputs.adapter_name }}"
         cmake --build build --target tcppump unittest --config ${{ matrix.build }}
         cd build
         ctest -C ${{ matrix.build }}
@@ -145,7 +171,7 @@ jobs:
       uses: actions/upload-artifact@v7
       if: always()
       with:
-        name: logfiles-${{ matrix.build }}-${{ matrix.os }}-${{ matrix.toolchain }}
+        name: logfiles-${{ matrix.build }}-${{ matrix.os }}-${{ matrix.toolchain }}-${{ matrix.architecture }}
         path: |
           ${{github.workspace}}/build/CMakeFiles/CMakeError.log
           ${{github.workspace}}/build/CMakeFiles/CMakeOutput.log
@@ -155,7 +181,7 @@ jobs:
       uses: actions/upload-artifact@v7
       if: failure() && (steps.ctest_step.outcome == 'failure' || steps.ctest_step2.outcome == 'failure')
       with:
-        name: tcppump-exe-${{ matrix.build }}-${{ matrix.os }}-${{ matrix.toolchain }}
+        name: tcppump-exe-${{ matrix.build }}-${{ matrix.os }}-${{ matrix.toolchain }}-${{ matrix.architecture }}
         path: |
           ${{github.workspace}}/build/tcppump.exe
           ${{github.workspace}}/build/unittest.exe
