@@ -2,13 +2,16 @@
 _UNRELEASED_, Andreas Martin <netnag@mailbox.org>
 
 ## Added
--
+- compiler: Print column number of syntax errors
+- console: Added terminal-aware ANSI colors to parse-error output
 
 ## Changed
--
+- console: Parse errors are plain and uncolored when stderr is redirected or NO_COLOR is set
 
 ## Fixed
--
+- compiler: Fixed parse error reporting of multiline instructions
+- compiler: Fixed segmentation fault when multiple instructions are parsed and a later instruction contains a syntax error
+
 
 ## Removed
 -

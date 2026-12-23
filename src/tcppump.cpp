@@ -19,6 +19,7 @@
 
 #define __STDC_FORMAT_MACROS
 #include <inttypes.h>
+#include <cstdio>
 #include <cstring>
 #include <cstdint>
 #include <stdexcept>
@@ -389,24 +390,68 @@ void cTcpPump::printParseError (const ParseException &e) const
 {
     BUG_ON (!e.errorMsg());
     BUG_ON (!e.instruction());
-    std::string s, b;
-    if (e.instruction() && e.errorBegin())
+    const char* lineBegin = e.instruction();
+    const char* lineEnd = e.instruction();
+    std::ptrdiff_t column = 1;
+
+    if (e.errorBegin())
     {
         BUG_ON ((e.errorBegin() - e.instruction()) < 0);
-        s.assign(e.errorBegin() - e.instruction(), ' ');
+
+        // Find the source line containing the error token.
+        lineBegin = e.errorBegin();
+        while (lineBegin > e.instruction() && lineBegin[-1] != '\n')
+            lineBegin--;
+
+        lineEnd = e.errorBegin();
+        while (*lineEnd && *lineEnd != '\n')
+            lineEnd++;
+
+        column = e.errorBegin() - lineBegin + 1;
     }
-    if (e.errorLen())
-        b.assign(e.errorLen()-1, '~');
-    if (e.details())
-        Console::PrintError ("error: %s '%s'\n  %s\n  %s^%s\n", e.errorMsg (), e.details (), e.instruction (), s.c_str(), b.c_str());
     else
-        Console::PrintError ("error: %s\n  %s\n  %s^%s\n", e.errorMsg (), e.instruction (), s.c_str(), b.c_str());
+    {
+        lineEnd = e.instruction();
+        while (*lineEnd && *lineEnd != '\n')
+            lineEnd++;
+    }
+
+    std::string instruction (lineBegin, lineEnd);
+    std::string s (column > 0 ? (size_t)(column - 1) : 0, ' ');
+    std::string b;
+    if (e.errorLen())
+    {
+        // Do not extend the underline past the end of the displayed source line.
+        size_t remaining = instruction.size() - (size_t)(column - 1);
+        size_t underline = (size_t)e.errorLen();
+        if (underline > remaining)
+            underline = remaining;
+        if (underline > 0)
+            b.assign(underline - 1, '~');
+    }
+
+    const char* bold = Console::StartColor (Console::Bold);
+    const char* boldRed = Console::StartColor (Console::BoldRed);
+    const char* boldGreen = Console::StartColor (Console::BoldGreen);
+    const char* reset = Console::ResetColor ();
+
+    if (e.details())
+        Console::PrintError ("%s%td:%td:%s %serror:%s %s%s '%s'%s\n  %s\n  %s%s^%s%s\n",
+                bold, column, column + b.size(), reset, boldRed, reset, bold, e.errorMsg (), e.details (), reset,
+                instruction.c_str(), s.c_str(), boldGreen, b.c_str(), reset);
+    else
+        Console::PrintError ("%s%td:%td:%s %serror:%s %s%s%s\n  %s\n  %s%s^%s%s\n",
+                bold, column, column + b.size(), reset, boldRed, reset, bold, e.errorMsg (), reset,
+                instruction.c_str(), s.c_str(), boldGreen, b.c_str(), reset);
 }
 
 
 void cTcpPump::printFileParseError (const FileParseException &e) const
 {
-    Console::PrintError ("%s (line %d) ", e.filePath(), e.lineNumber());
+    const char* bold = Console::StartColor (Console::Bold);
+    const char* reset = Console::ResetColor ();
+
+    Console::PrintError ("%s%s:%d:%s", bold, e.filePath(), e.lineNumber(), reset);
 
     if (e.instruction())
         printParseError (e);

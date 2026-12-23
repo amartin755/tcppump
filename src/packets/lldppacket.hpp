@@ -21,6 +21,7 @@
 #define LLDP_PACKET_H_
 
 #include <cstdint>
+#include <cmath>
 #include <vector>
 #include <utility>
 
@@ -198,8 +199,14 @@ private:
         uint8_t psePowerPair, uint8_t powerClass) const;
     uint16_t doubleToPowerValue (double power) const
     {
-        double units = power / 0.1;
-        return units > 65535 ? 65535 : (uint16_t)units;
+        if (!(power > 0.0))
+            return 0;
+
+        double units = power * 10.0;
+        if (units >= 65535.0)
+            return 65535;
+
+        return static_cast<uint16_t>(std::round (units));
     }
     std::vector< std::pair<uint8_t, const cFixedByteArray*> > m_tlvs;
 };

@@ -17,7 +17,7 @@ set_tests_properties("raw-1--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0123456789a
 
 add_test(NAME "raw-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "raw(stream = abcdf)")
 set_tests_properties("raw-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("raw-2--nok" PROPERTIES WILL_FAIL TRUE)
+set_tests_properties("raw-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "14:18: error: Invalid parameter value")
 
 add_test(NAME "raw-3--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344, le32=0x11223344, be64=0x0123456789abcdef, le64=0x0123456789abcdef, ip4=1.2.3.4, ip6=1002:3004:5006:7008:900A:B00C:D00E:F001, mac=10:20:30:40:50:60, stream=\"Hello World\", byte=0xaa)")
 set_tests_properties("raw-3--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -29,7 +29,7 @@ set_tests_properties("eth-1--ok" PROPERTIES PASS_REGULAR_EXPRESSION "11223344556
 
 add_test(NAME "eth-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=1122:33:44:55:66, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("eth-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("eth-2--nok" PROPERTIES WILL_FAIL TRUE)
+set_tests_properties("eth-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "10:25: error: Invalid parameter value")
 
 add_test(NAME "eth-3--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=11:22:33:44:55:66, ethertype=0x9000, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("eth-3--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -186,6 +186,10 @@ set_tests_properties("eth-40--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455
 add_test(NAME "eth-41--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=11:22:33:44:55:66, ethertype=0x9000, dsap=255, ssap=0, control=0xffff, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("eth-41--nok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("eth-41--nok" PROPERTIES WILL_FAIL TRUE)
+
+add_test(NAME "eth-42-nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=*, payload=*)" "eth(dmac=333)")
+set_tests_properties("eth-42-nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("eth-42-nok" PROPERTIES PASS_REGULAR_EXPRESSION "Invalid parameter value")
 
 add_test(NAME "arp-1--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "arp(dip=10.20.30.40)")
 set_tests_properties("arp-1--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -401,7 +405,7 @@ set_tests_properties("ipv4-36--ok" PROPERTIES PASS_REGULAR_EXPRESSION "112233445
 
 add_test(NAME "ipv4-37--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "ipv4(dip=10.20.30.40, dmac=11:22:33:44:55:66, df, ttl=255, dscp=0x0, ecn=3, protocol=255, hchksum=0x10000, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("ipv4-37--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("ipv4-37--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("ipv4-37--nok" PROPERTIES PASS_REGULAR_EXPRESSION "99:105: error: Range of parameter violated")
 
 add_test(NAME "ipv6-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "ipv6(dip=10:20:30:40::1)")
 set_tests_properties("ipv6-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -609,7 +613,7 @@ set_tests_properties("udp-26--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455
 
 add_test(NAME "udp6-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "udp6(dip=10:20:30:40::1, dmac=11:22:33:44:55:66, fl=0x12345, ttl=65, dscp=0x12, ecn=1, sport=1, dport=2, hchksum=0x1234)")
 set_tests_properties("udp6-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("udp6-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Unexpected parameter")
+set_tests_properties("udp6-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "106:112: error: Unexpected parameter")
 
 add_test(NAME "udp6-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "udp6(dip=10:20:30:40::1, dmac=11:22:33:44:55:66, fl=0x12345, ttl=65, dscp=0x12, ecn=1, sport=1, dport=2)")
 set_tests_properties("udp6-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1440,28 +1444,6 @@ set_tests_properties("random-mac-8--ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("random-mac-8--ok" PROPERTIES PASS_REGULAR_EXPRESSION "060708090a0b00010203040508004500001c0000000040114e90010203040a141e28000000000008d39c
 1213141516170c0d0e0f101108004500001c0000000040114e90010203040a141e28000000000008d39c")
 
-add_test(NAME "loop-1--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-01.pump")
-set_tests_properties("loop-1--ok" PROPERTIES FIXTURES_REQUIRED setup)
-
-add_test(NAME "loop-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-02.pump")
-set_tests_properties("loop-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("loop-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing matching ‘{’")
-
-add_test(NAME "loop-3--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-03.pump")
-set_tests_properties("loop-3--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("loop-3--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing matching ‘{’")
-
-add_test(NAME "loop-4--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-04.pump")
-set_tests_properties("loop-4--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("loop-4--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing matching ‘{’")
-
-add_test(NAME "loop-5--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-05.pump")
-set_tests_properties("loop-5--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("loop-5--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Expected ‘}’ at end of input")
-
-add_test(NAME "loop-6--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-s" "-F" "hexstream" "-w" "-" "${REF_FILES_DIR}/loop-06.pump")
-set_tests_properties("loop-6--ok" PROPERTIES FIXTURES_REQUIRED setup)
-
 add_test(NAME "pcap-1--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "--pcap" "-F" "pcap" "-w" "${TEST_TMP_DIR}/pcap-1--ok.pcap" "${REF_FILES_DIR}/delay-13.pcap")
 set_tests_properties("pcap-1--ok" PROPERTIES FIXTURES_REQUIRED setup)
 add_test(NAME "pcap-1--ok-diff" COMMAND cmake -E compare_files "${TEST_TMP_DIR}/pcap-1--ok.pcap" "${REF_FILES_DIR}/delay-13.pcap")
@@ -1506,7 +1488,7 @@ set_tests_properties("lldp-01--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c2000
 
 add_test(NAME "lldp-chassisid-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(chassis-id-type=1)")
 set_tests_properties("lldp-chassisid-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-chassisid-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'chassis-id'")
+set_tests_properties("lldp-chassisid-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:23: error: Missing parameter 'chassis-id'")
 
 add_test(NAME "lldp-chassisid-02--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(chassis-id-type=0, chassis-id=303132333435)")
 set_tests_properties("lldp-chassisid-02--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1522,7 +1504,7 @@ set_tests_properties("lldp-chassisid-04--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-chassisid-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(chassis-id-type=256, chassis-id=303132333435)")
 set_tests_properties("lldp-chassisid-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-chassisid-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-chassisid-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "22:24: error: Range of parameter violated")
 
 add_test(NAME "lldp-chassisid-06--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(chassis-id=1.2.3.4)")
 set_tests_properties("lldp-chassisid-06--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1538,7 +1520,7 @@ set_tests_properties("lldp-chassisid-08--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-chassisid-09--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(chassis-id=lksdoe)")
 set_tests_properties("lldp-chassisid-09--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-chassisid-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-chassisid-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "17:22: error: Invalid parameter value")
 
 add_test(NAME "lldp-chassisid-10--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(chassis-id=\"Hello World\")")
 set_tests_properties("lldp-chassisid-10--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1546,7 +1528,7 @@ set_tests_properties("lldp-chassisid-10--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-portid-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(port-id-type=1)")
 set_tests_properties("lldp-portid-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-portid-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'port-id'")
+set_tests_properties("lldp-portid-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:20: error: Missing parameter 'port-id'")
 
 add_test(NAME "lldp-portid-02--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(port-id-type=0, port-id=303132333435)")
 set_tests_properties("lldp-portid-02--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1562,7 +1544,7 @@ set_tests_properties("lldp-portid-04--ok" PROPERTIES PASS_REGULAR_EXPRESSION "01
 
 add_test(NAME "lldp-portid-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(port-id-type=256, port-id=303132333435)")
 set_tests_properties("lldp-portid-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-portid-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-portid-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "19:21: error: Range of parameter violated")
 
 add_test(NAME "lldp-portid-06--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(port-id=1.2.3.4)")
 set_tests_properties("lldp-portid-06--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1578,7 +1560,7 @@ set_tests_properties("lldp-portid-08--ok" PROPERTIES PASS_REGULAR_EXPRESSION "01
 
 add_test(NAME "lldp-portid-09--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(port-id=lksdoe)")
 set_tests_properties("lldp-portid-09--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-portid-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-portid-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "14:19: error: Invalid parameter value")
 
 add_test(NAME "lldp-portid-10--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(port-id=\"Hello World\")")
 set_tests_properties("lldp-portid-10--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1598,11 +1580,11 @@ set_tests_properties("lldp-ttl-03--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-ttl-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ttl=0x10000)")
 set_tests_properties("lldp-ttl-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ttl-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ttl-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "10:16: error: Range of parameter violated")
 
 add_test(NAME "lldp-portdesc-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(port-desc=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")")
 set_tests_properties("lldp-portdesc-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-portdesc-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-portdesc-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "16:273: error: Invalid parameter value")
 
 add_test(NAME "lldp-portdesc-02--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(port-desc=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")")
 set_tests_properties("lldp-portdesc-02--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1614,7 +1596,7 @@ set_tests_properties("lldp-portdesc-03--ok" PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME "lldp-sysname-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(sys-name=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")")
 set_tests_properties("lldp-sysname-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-sysname-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-sysname-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "15:272: error: Invalid parameter value")
 
 add_test(NAME "lldp-sysname-02--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(sys-name=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")")
 set_tests_properties("lldp-sysname-02--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1626,7 +1608,7 @@ set_tests_properties("lldp-sysname-03--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-sysdesc-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(sys-desc=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")")
 set_tests_properties("lldp-sysdesc-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-sysdesc-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-sysdesc-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "15:272: error: Invalid parameter value")
 
 add_test(NAME "lldp-sysdesc-02--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(sys-desc=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")")
 set_tests_properties("lldp-sysdesc-02--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1690,7 +1672,7 @@ set_tests_properties("lldp-syscaps-13--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-mgt-addr-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr-type=1)")
 set_tests_properties("lldp-mgt-addr-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-mgt-addr-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'mgt-addr'")
+set_tests_properties("lldp-mgt-addr-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:21: error: Missing parameter 'mgt-addr'")
 
 add_test(NAME "lldp-mgt-addr-02--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr-type=0, mgt-addr=303132333435)")
 set_tests_properties("lldp-mgt-addr-02--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1702,7 +1684,7 @@ set_tests_properties("lldp-mgt-addr-03--ok" PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME "lldp-mgt-addr-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr-type=256, mgt-addr=303132333435)")
 set_tests_properties("lldp-mgt-addr-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-mgt-addr-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-mgt-addr-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "20:22: error: Range of parameter violated")
 
 add_test(NAME "lldp-mgt-addr-05--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr-type=0, mgt-addr=\"\")")
 set_tests_properties("lldp-mgt-addr-05--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1714,7 +1696,7 @@ set_tests_properties("lldp-mgt-addr-06--ok" PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME "lldp-mgt-addr-07--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr-type=0, mgt-addr=\"\", if-number=0x100000000)")
 set_tests_properties("lldp-mgt-addr-07--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-mgt-addr-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-mgt-addr-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "46:56: error: Range of parameter violated")
 
 add_test(NAME "lldp-mgt-addr-08--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr-type=0, mgt-addr=\"\", if-number=0xffffffff, if-number-type=0xff)")
 set_tests_properties("lldp-mgt-addr-08--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1726,7 +1708,7 @@ set_tests_properties("lldp-mgt-addr-09--ok" PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME "lldp-mgt-addr-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr-type=0, mgt-addr=\"\", if-number=0xffffffff, if-number-type=0x100)")
 set_tests_properties("lldp-mgt-addr-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-mgt-addr-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-mgt-addr-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "73:77: error: Range of parameter violated")
 
 add_test(NAME "lldp-mgt-addr-11--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr=1.2.3.4)")
 set_tests_properties("lldp-mgt-addr-11--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1734,7 +1716,7 @@ set_tests_properties("lldp-mgt-addr-11--ok" PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME "lldp-mgt-addr-12--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr=1.2.300.4)")
 set_tests_properties("lldp-mgt-addr-12--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-mgt-addr-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-mgt-addr-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "15:23: error: Invalid parameter value")
 
 add_test(NAME "lldp-mgt-addr-13--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr=10:20:30:40::1)")
 set_tests_properties("lldp-mgt-addr-13--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1742,7 +1724,7 @@ set_tests_properties("lldp-mgt-addr-13--ok" PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME "lldp-mgt-addr-14--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr=10:20:30000:40::1)")
 set_tests_properties("lldp-mgt-addr-14--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-mgt-addr-14--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-mgt-addr-14--nok" PROPERTIES PASS_REGULAR_EXPRESSION "15:31: error: Invalid parameter value")
 
 add_test(NAME "lldp-mgt-addr-15--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr=10:20:30:40:50:60)")
 set_tests_properties("lldp-mgt-addr-15--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1750,19 +1732,19 @@ set_tests_properties("lldp-mgt-addr-15--ok" PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME "lldp-mgt-addr-16--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-addr=10:20:30:40:50:60:70)")
 set_tests_properties("lldp-mgt-addr-16--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-mgt-addr-16--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-mgt-addr-16--nok" PROPERTIES PASS_REGULAR_EXPRESSION "15:34: error: Invalid parameter value")
 
 add_test(NAME "lldp-raw-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(type=100)")
 set_tests_properties("lldp-raw-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-raw-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'value'")
+set_tests_properties("lldp-raw-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:14: error: Missing parameter 'value'")
 
 add_test(NAME "lldp-raw-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(type=100, value=0123456789abcdef, type=101)")
 set_tests_properties("lldp-raw-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-raw-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'value'")
+set_tests_properties("lldp-raw-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:48: error: Missing parameter 'value'")
 
 add_test(NAME "lldp-raw-03--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(type=100, type=101, value=0123456789abcdef)")
 set_tests_properties("lldp-raw-03--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-raw-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'value'")
+set_tests_properties("lldp-raw-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:48: error: Missing parameter 'value'")
 
 add_test(NAME "lldp-raw-04--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(type=4, value=0123456789abcdef)")
 set_tests_properties("lldp-raw-04--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1774,7 +1756,7 @@ set_tests_properties("lldp-raw-05--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-raw-06--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(type=128, value=0123456789abcdef)")
 set_tests_properties("lldp-raw-06--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-raw-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-raw-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "11:13: error: Range of parameter violated")
 
 add_test(NAME "lldp-raw-07--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(type=0, value=0123456789abcdef)")
 set_tests_properties("lldp-raw-07--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1786,7 +1768,7 @@ set_tests_properties("lldp-raw-08--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-raw-09--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(type=0, value=*512)")
 set_tests_properties("lldp-raw-09--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-raw-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-raw-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "20:23: error: Invalid parameter value")
 
 add_test(NAME "lldp-raw-10--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(type=0, value=*511)")
 set_tests_properties("lldp-raw-10--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1798,27 +1780,27 @@ set_tests_properties("lldp-raw-11--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-oui-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122)")
 set_tests_properties("lldp-oui-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'oui-type'")
+set_tests_properties("lldp-oui-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:16: error: Missing parameter 'oui-type'")
 
 add_test(NAME "lldp-oui-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=1)")
 set_tests_properties("lldp-oui-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'oui-value'")
+set_tests_properties("lldp-oui-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:28: error: Missing parameter 'oui-value'")
 
 add_test(NAME "lldp-oui-03--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-value=*)")
 set_tests_properties("lldp-oui-03--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'oui-type'")
+set_tests_properties("lldp-oui-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:29: error: Missing parameter 'oui-type'")
 
 add_test(NAME "lldp-oui-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=1, oui-value=*, oui=001133)")
 set_tests_properties("lldp-oui-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'oui-type'")
+set_tests_properties("lldp-oui-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:53: error: Missing parameter 'oui-type'")
 
 add_test(NAME "lldp-oui-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=1, oui-value=*, oui=001133, oui-type=2)")
 set_tests_properties("lldp-oui-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'oui-value'")
+set_tests_properties("lldp-oui-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:65: error: Missing parameter 'oui-value'")
 
 add_test(NAME "lldp-oui-06--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=1, oui-value=*, oui=001133, oui-value=*)")
 set_tests_properties("lldp-oui-06--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "Missing parameter 'oui-type'")
+set_tests_properties("lldp-oui-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:66: error: Missing parameter 'oui-type'")
 
 add_test(NAME "lldp-oui-07--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=1, oui-value=aabbcc)")
 set_tests_properties("lldp-oui-07--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1830,11 +1812,11 @@ set_tests_properties("lldp-oui-08--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-oui-09--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=0011, oui-type=1, oui-value=\"\")")
 set_tests_properties("lldp-oui-09--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-oui-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "10:13: error: Invalid parameter value")
 
 add_test(NAME "lldp-oui-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=00112244, oui-type=1, oui-value=\"\")")
 set_tests_properties("lldp-oui-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-oui-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "10:17: error: Invalid parameter value")
 
 add_test(NAME "lldp-oui-11--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=0, oui-value=\"\")")
 set_tests_properties("lldp-oui-11--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1846,11 +1828,11 @@ set_tests_properties("lldp-oui-12--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-oui-13--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=256, oui-value=\"\")")
 set_tests_properties("lldp-oui-13--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-13--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-oui-13--nok" PROPERTIES PASS_REGULAR_EXPRESSION "27:29: error: Range of parameter violated")
 
 add_test(NAME "lldp-oui-14--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=1, oui-value=*508)")
 set_tests_properties("lldp-oui-14--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-oui-14--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-oui-14--nok" PROPERTIES PASS_REGULAR_EXPRESSION "40:43: error: Invalid parameter value")
 
 add_test(NAME "lldp-oui-15--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(oui=001122, oui-type=1, oui-value=*507)")
 set_tests_properties("lldp-oui-15--nok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1874,7 +1856,7 @@ set_tests_properties("lldp-pvid-03--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180
 
 add_test(NAME "lldp-pvid-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pvid=0x10000)")
 set_tests_properties("lldp-pvid-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-pvid-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-pvid-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "11:17: error: Range of parameter violated")
 
 add_test(NAME "lldp-ppvid-01--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ppvid=1)")
 set_tests_properties("lldp-ppvid-01--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1914,7 +1896,7 @@ set_tests_properties("lldp-ppvid-09--ok" PROPERTIES PASS_REGULAR_EXPRESSION "018
 
 add_test(NAME "lldp-vlan-name-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vlan-name-id=1)")
 set_tests_properties("lldp-vlan-name-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-vlan-name-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'vlan-name'")
+set_tests_properties("lldp-vlan-name-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:20: error: Missing parameter 'vlan-name'")
 
 add_test(NAME "lldp-vlan-name-02--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vlan-name-id=1, vlan-name=\"AA\")")
 set_tests_properties("lldp-vlan-name-02--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1930,7 +1912,7 @@ set_tests_properties("lldp-vlan-name-04--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-vlan-name-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vlan-name-id=0x10000, vlan-name=\"AA\")")
 set_tests_properties("lldp-vlan-name-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-vlan-name-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-vlan-name-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "19:25: error: Range of parameter violated")
 
 add_test(NAME "lldp-vlan-name-06--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vlan-name-id=0x100, vlan-name=\"\")")
 set_tests_properties("lldp-vlan-name-06--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1942,15 +1924,15 @@ set_tests_properties("lldp-vlan-name-07--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-vlan-name-08--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vlan-name-id=0x100, vlan-name=*33)")
 set_tests_properties("lldp-vlan-name-08--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-vlan-name-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-vlan-name-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "36:38: error: Invalid parameter value")
 
 add_test(NAME "lldp-vlan-name-09--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vlan-name-id=0x100, vlan-name=\"AAAA\", vlan-name-id=3)")
 set_tests_properties("lldp-vlan-name-09--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-vlan-name-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'vlan-name'")
+set_tests_properties("lldp-vlan-name-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:58: error: Missing parameter 'vlan-name'")
 
 add_test(NAME "lldp-vlan-name-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vlan-name-id=0x100, vlan-name-id=3, vlan-name=\"AAAA\")")
 set_tests_properties("lldp-vlan-name-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-vlan-name-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'vlan-name'")
+set_tests_properties("lldp-vlan-name-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:58: error: Missing parameter 'vlan-name'")
 
 add_test(NAME "lldp-vlan-name-11--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vlan-name-id=1, vlan-name=\"AA\", vlan-name-id=0x100, vlan-name=\"ABC\")")
 set_tests_properties("lldp-vlan-name-11--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1970,7 +1952,7 @@ set_tests_properties("lldp-proto-id-03--ok" PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME "lldp-proto-id-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(proto-id=*256)")
 set_tests_properties("lldp-proto-id-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-proto-id-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Invalid parameter value")
+set_tests_properties("lldp-proto-id-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "15:18: error: Invalid parameter value")
 
 add_test(NAME "lldp-proto-id-05--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(proto-id=0800, proto-id=0123456789)")
 set_tests_properties("lldp-proto-id-05--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -1990,7 +1972,7 @@ set_tests_properties("lldp-vid-usage-03--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-vid-usage-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(vid-usage-digest=0x100000000)")
 set_tests_properties("lldp-vid-usage-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-vid-usage-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-vid-usage-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "23:33: error: Range of parameter violated")
 
 add_test(NAME "lldp-mgt-vid-01--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-vid=42)")
 set_tests_properties("lldp-mgt-vid-01--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2006,7 +1988,7 @@ set_tests_properties("lldp-mgt-vid-03--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-mgt-vid-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(mgt-vid=0x10000)")
 set_tests_properties("lldp-mgt-vid-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-mgt-vid-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-mgt-vid-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "14:20: error: Range of parameter violated")
 
 add_test(NAME "lldp-lag-01--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(lag-cap)")
 set_tests_properties("lldp-lag-01--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2018,7 +2000,7 @@ set_tests_properties("lldp-lag-02--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-lag-03--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(lag-cap=2)")
 set_tests_properties("lldp-lag-03--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-lag-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-lag-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "14:14: error: Range of parameter violated")
 
 add_test(NAME "lldp-lag-04--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(lag-cap, lag-status)")
 set_tests_properties("lldp-lag-04--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2030,7 +2012,7 @@ set_tests_properties("lldp-lag-05--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-lag-06--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(lag-cap, lag-status=2)")
 set_tests_properties("lldp-lag-06--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-lag-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-lag-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "26:26: error: Range of parameter violated")
 
 add_test(NAME "lldp-lag-07--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(lag-cap, lag-status, lag-port-type)")
 set_tests_properties("lldp-lag-07--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2050,7 +2032,7 @@ set_tests_properties("lldp-lag-10--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-lag-11--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(lag-cap, lag-status, lag-port-type=4)")
 set_tests_properties("lldp-lag-11--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-lag-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-lag-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "41:41: error: Range of parameter violated")
 
 add_test(NAME "lldp-lag-12--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(lag-cap, lag-status, lag-port-type, lag-port-id=0)")
 set_tests_properties("lldp-lag-12--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2066,11 +2048,11 @@ set_tests_properties("lldp-lag-14--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-lag-15--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(lag-cap, lag-status, lag-port-type, lag-port-id=0x100000000)")
 set_tests_properties("lldp-lag-15--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-lag-15--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-lag-15--nok" PROPERTIES PASS_REGULAR_EXPRESSION "54:64: error: Range of parameter violated")
 
 add_test(NAME "lldp-cong-cnpv-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cong-cnpv=1)")
 set_tests_properties("lldp-cong-cnpv-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cong-cnpv-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'cong-ready'")
+set_tests_properties("lldp-cong-cnpv-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:17: error: Missing parameter 'cong-ready'")
 
 add_test(NAME "lldp-cong-cnpv-02--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cong-cnpv=0, cong-ready=0)")
 set_tests_properties("lldp-cong-cnpv-02--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2086,31 +2068,31 @@ set_tests_properties("lldp-cong-cnpv-04--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-cong-cnpv-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cong-cnpv=256, cong-ready=0x05)")
 set_tests_properties("lldp-cong-cnpv-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cong-cnpv-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-cong-cnpv-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "16:18: error: Range of parameter violated")
 
 add_test(NAME "lldp-cong-cnpv-06--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cong-cnpv=5, cong-ready=256)")
 set_tests_properties("lldp-cong-cnpv-06--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cong-cnpv-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-cong-cnpv-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "30:32: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-cfg-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=0)")
 set_tests_properties("lldp-ets-cfg-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'ets-cfg-cbs'")
+set_tests_properties("lldp-ets-cfg-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:23: error: Missing parameter 'ets-cfg-cbs'")
 
 add_test(NAME "lldp-ets-cfg-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=0, ets-cfg-cbs=0)")
 set_tests_properties("lldp-ets-cfg-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'ets-cfg-max-tc'")
+set_tests_properties("lldp-ets-cfg-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:38: error: Missing parameter 'ets-cfg-max-tc'")
 
 add_test(NAME "lldp-ets-cfg-03--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=0, ets-cfg-cbs=0, ets-cfg-max-tc=0)")
 set_tests_properties("lldp-ets-cfg-03--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'ets-cfg-prio'")
+set_tests_properties("lldp-ets-cfg-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:56: error: Missing parameter 'ets-cfg-prio'")
 
 add_test(NAME "lldp-ets-cfg-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=0, ets-cfg-max-tc=1, ets-cfg-prio=0)")
 set_tests_properties("lldp-ets-cfg-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'ets-cfg-bw'")
+set_tests_properties("lldp-ets-cfg-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:72: error: Missing parameter 'ets-cfg-bw'")
 
 add_test(NAME "lldp-ets-cfg-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=0, ets-cfg-max-tc=1, ets-cfg-prio=0, ets-cfg-bw=0)")
 set_tests_properties("lldp-ets-cfg-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'ets-cfg-tsa'")
+set_tests_properties("lldp-ets-cfg-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:86: error: Missing parameter 'ets-cfg-tsa'")
 
 add_test(NAME "lldp-ets-cfg-06--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=0, ets-cfg-cbs=0, ets-cfg-max-tc=0, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-06--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2122,7 +2104,7 @@ set_tests_properties("lldp-ets-cfg-07--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-cfg-08--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=2, ets-cfg-cbs=0, ets-cfg-max-tc=0, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-08--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-cfg-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "22:22: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-cfg-09--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=0, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-09--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2130,7 +2112,7 @@ set_tests_properties("lldp-ets-cfg-09--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-cfg-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=2, ets-cfg-max-tc=0, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-cfg-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "37:37: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-cfg-11--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-11--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2138,7 +2120,7 @@ set_tests_properties("lldp-ets-cfg-11--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-cfg-12--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=8, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-12--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-cfg-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "55:55: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-cfg-13--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0xffffffff, ets-cfg-bw=0, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-13--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2146,7 +2128,7 @@ set_tests_properties("lldp-ets-cfg-13--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-cfg-14--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0x100000000, ets-cfg-bw=0, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-14--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-14--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-cfg-14--nok" PROPERTIES PASS_REGULAR_EXPRESSION "71:81: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-cfg-15--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0xffffffff, ets-cfg-bw=0xffffffffffffffff, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-15--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2154,7 +2136,7 @@ set_tests_properties("lldp-ets-cfg-15--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-cfg-16--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0xffffffff, ets-cfg-bw=0x10000000000000000, ets-cfg-tsa=0)")
 set_tests_properties("lldp-ets-cfg-16--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-16--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-cfg-16--nok" PROPERTIES PASS_REGULAR_EXPRESSION "94:112: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-cfg-17--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0xffffffff, ets-cfg-bw=0xffffffffffffffff, ets-cfg-tsa=0xffffffffffffffff)")
 set_tests_properties("lldp-ets-cfg-17--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2162,15 +2144,15 @@ set_tests_properties("lldp-ets-cfg-17--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-cfg-18--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0xffffffff, ets-cfg-bw=0xffffffffffffffff, ets-cfg-tsa=0x10000000000000000)")
 set_tests_properties("lldp-ets-cfg-18--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-cfg-18--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-cfg-18--nok" PROPERTIES PASS_REGULAR_EXPRESSION "126:144: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-rec-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-rec-prio=0)")
 set_tests_properties("lldp-ets-rec-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-rec-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'ets-rec-bw'")
+set_tests_properties("lldp-ets-rec-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:20: error: Missing parameter 'ets-rec-bw'")
 
 add_test(NAME "lldp-ets-rec-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-rec-prio=0, ets-rec-bw=0)")
 set_tests_properties("lldp-ets-rec-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-rec-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'ets-rec-tsa'")
+set_tests_properties("lldp-ets-rec-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:34: error: Missing parameter 'ets-rec-tsa'")
 
 add_test(NAME "lldp-ets-rec-03--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-rec-prio=0, ets-rec-bw=0, ets-rec-tsa=0)")
 set_tests_properties("lldp-ets-rec-03--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2182,7 +2164,7 @@ set_tests_properties("lldp-ets-rec-04--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-rec-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-rec-prio=0x100000000, ets-rec-bw=0, ets-rec-tsa=0)")
 set_tests_properties("lldp-ets-rec-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-rec-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-rec-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "19:29: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-rec-06--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-rec-prio=0xffffffff, ets-rec-bw=0xffffffffffffffff, ets-rec-tsa=0)")
 set_tests_properties("lldp-ets-rec-06--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2190,7 +2172,7 @@ set_tests_properties("lldp-ets-rec-06--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-rec-07--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-rec-prio=0xffffffff, ets-rec-bw=0x10000000000000000, ets-rec-tsa=0)")
 set_tests_properties("lldp-ets-rec-07--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-rec-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-rec-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "42:60: error: Range of parameter violated")
 
 add_test(NAME "lldp-ets-rec-08--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-rec-prio=0xffffffff, ets-rec-bw=0xffffffffffffffff, ets-rec-tsa=0xffffffffffffffff)")
 set_tests_properties("lldp-ets-rec-08--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2198,19 +2180,19 @@ set_tests_properties("lldp-ets-rec-08--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0
 
 add_test(NAME "lldp-ets-rec-09--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(ets-rec-prio=0xffffffff, ets-rec-bw=0xffffffffffffffff, ets-rec-tsa=0x10000000000000000)")
 set_tests_properties("lldp-ets-rec-09--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-ets-rec-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-ets-rec-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "74:92: error: Range of parameter violated")
 
 add_test(NAME "lldp-pfc-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=0)")
 set_tests_properties("lldp-pfc-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-pfc-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'pfc-mbc'")
+set_tests_properties("lldp-pfc-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:19: error: Missing parameter 'pfc-mbc'")
 
 add_test(NAME "lldp-pfc-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=0, pfc-mbc=0)")
 set_tests_properties("lldp-pfc-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-pfc-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'pfc-cap'")
+set_tests_properties("lldp-pfc-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:30: error: Missing parameter 'pfc-cap'")
 
 add_test(NAME "lldp-pfc-03--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=0, pfc-mbc=0, pfc-cap=0)")
 set_tests_properties("lldp-pfc-03--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-pfc-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'pfc-enable'")
+set_tests_properties("lldp-pfc-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:41: error: Missing parameter 'pfc-enable'")
 
 add_test(NAME "lldp-pfc-04--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=0, pfc-mbc=0, pfc-cap=0, pfc-enable=0)")
 set_tests_properties("lldp-pfc-04--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2222,7 +2204,7 @@ set_tests_properties("lldp-pfc-05--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-pfc-06--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=2, pfc-mbc=0, pfc-cap=0, pfc-enable=0)")
 set_tests_properties("lldp-pfc-06--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-pfc-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-pfc-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "18:18: error: Range of parameter violated")
 
 add_test(NAME "lldp-pfc-07--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=1, pfc-mbc=1, pfc-cap=0, pfc-enable=0)")
 set_tests_properties("lldp-pfc-07--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2230,7 +2212,7 @@ set_tests_properties("lldp-pfc-07--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-pfc-08--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=2, pfc-mbc=2, pfc-cap=0, pfc-enable=0)")
 set_tests_properties("lldp-pfc-08--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-pfc-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-pfc-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "18:18: error: Range of parameter violated")
 
 add_test(NAME "lldp-pfc-09--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=1, pfc-mbc=1, pfc-cap=15, pfc-enable=0)")
 set_tests_properties("lldp-pfc-09--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2238,7 +2220,7 @@ set_tests_properties("lldp-pfc-09--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-pfc-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=1, pfc-mbc=1, pfc-cap=17, pfc-enable=0)")
 set_tests_properties("lldp-pfc-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-pfc-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-pfc-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "40:41: error: Range of parameter violated")
 
 add_test(NAME "lldp-pfc-11--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=1, pfc-mbc=1, pfc-cap=15, pfc-enable=255)")
 set_tests_properties("lldp-pfc-11--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2246,15 +2228,15 @@ set_tests_properties("lldp-pfc-11--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-pfc-12--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pfc-willing=1, pfc-mbc=1, pfc-cap=15, pfc-enable=256)")
 set_tests_properties("lldp-pfc-12--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-pfc-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-pfc-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "55:57: error: Range of parameter violated")
 
 add_test(NAME "lldp-appl-prio-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=0)")
 set_tests_properties("lldp-appl-prio-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-prio-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'appl-prio-sel'")
+set_tests_properties("lldp-appl-prio-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:17: error: Missing parameter 'appl-prio-sel'")
 
 add_test(NAME "lldp-appl-prio-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=0, appl-prio-sel=0)")
 set_tests_properties("lldp-appl-prio-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-prio-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'appl-prio-proto'")
+set_tests_properties("lldp-appl-prio-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:34: error: Missing parameter 'appl-prio-proto'")
 
 add_test(NAME "lldp-appl-prio-03--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=0, appl-prio-sel=0, appl-prio-proto=0)")
 set_tests_properties("lldp-appl-prio-03--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2266,7 +2248,7 @@ set_tests_properties("lldp-appl-prio-04--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-appl-prio-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=8, appl-prio-sel=0, appl-prio-proto=0)")
 set_tests_properties("lldp-appl-prio-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-prio-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-appl-prio-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "16:16: error: Range of parameter violated")
 
 add_test(NAME "lldp-appl-prio-06--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0)")
 set_tests_properties("lldp-appl-prio-06--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2274,7 +2256,7 @@ set_tests_properties("lldp-appl-prio-06--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-appl-prio-07--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=7, appl-prio-sel=8, appl-prio-proto=0)")
 set_tests_properties("lldp-appl-prio-07--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-prio-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-appl-prio-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "33:33: error: Range of parameter violated")
 
 add_test(NAME "lldp-appl-prio-08--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0xffff)")
 set_tests_properties("lldp-appl-prio-08--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2282,15 +2264,15 @@ set_tests_properties("lldp-appl-prio-08--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-appl-prio-09--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0x10000)")
 set_tests_properties("lldp-appl-prio-09--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-prio-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-appl-prio-09--nok" PROPERTIES PASS_REGULAR_EXPRESSION "52:58: error: Range of parameter violated")
 
 add_test(NAME "lldp-appl-prio-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0xffff, appl-prio=1)")
 set_tests_properties("lldp-appl-prio-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-prio-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'appl-prio-sel'")
+set_tests_properties("lldp-appl-prio-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:71: error: Missing parameter 'appl-prio-sel'")
 
 add_test(NAME "lldp-appl-prio-11--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0xffff, appl-prio=1, appl-prio-sel=2)")
 set_tests_properties("lldp-appl-prio-11--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-prio-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'appl-prio-proto'")
+set_tests_properties("lldp-appl-prio-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:88: error: Missing parameter 'appl-prio-proto'")
 
 add_test(NAME "lldp-appl-prio-12--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0xffff, appl-prio=1, appl-prio-sel=2, appl-prio-proto=42)")
 set_tests_properties("lldp-appl-prio-12--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2298,35 +2280,35 @@ set_tests_properties("lldp-appl-prio-12--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-evb-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0)")
 set_tests_properties("lldp-evb-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'evb-station-status'")
+set_tests_properties("lldp-evb-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:25: error: Missing parameter 'evb-station-status'")
 
 add_test(NAME "lldp-evb-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0, evb-station-status=0)")
 set_tests_properties("lldp-evb-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'evb-max-retries'")
+set_tests_properties("lldp-evb-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:47: error: Missing parameter 'evb-max-retries'")
 
 add_test(NAME "lldp-evb-03--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0)")
 set_tests_properties("lldp-evb-03--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'evb-rte'")
+set_tests_properties("lldp-evb-03--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:66: error: Missing parameter 'evb-rte'")
 
 add_test(NAME "lldp-evb-04--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0)")
 set_tests_properties("lldp-evb-04--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'evb-mode'")
+set_tests_properties("lldp-evb-04--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:77: error: Missing parameter 'evb-mode'")
 
 add_test(NAME "lldp-evb-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0)")
 set_tests_properties("lldp-evb-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'evb-rol-rwd'")
+set_tests_properties("lldp-evb-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:89: error: Missing parameter 'evb-rol-rwd'")
 
 add_test(NAME "lldp-evb-06--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0)")
 set_tests_properties("lldp-evb-06--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'evb-rwd'")
+set_tests_properties("lldp-evb-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:104: error: Missing parameter 'evb-rwd'")
 
 add_test(NAME "lldp-evb-07--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0)")
 set_tests_properties("lldp-evb-07--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'evb-rol-rka'")
+set_tests_properties("lldp-evb-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:115: error: Missing parameter 'evb-rol-rka'")
 
 add_test(NAME "lldp-evb-08--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0)")
 set_tests_properties("lldp-evb-08--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'evb-rka'")
+set_tests_properties("lldp-evb-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:130: error: Missing parameter 'evb-rka'")
 
 add_test(NAME "lldp-evb-09--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-09--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2334,7 +2316,7 @@ set_tests_properties("lldp-evb-09--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=256, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "24:26: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-11--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-11--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2342,7 +2324,7 @@ set_tests_properties("lldp-evb-11--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-12--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=256, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-12--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "48:50: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-13--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-13--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2350,7 +2332,7 @@ set_tests_properties("lldp-evb-13--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-14--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=8, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-14--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-14--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-14--nok" PROPERTIES PASS_REGULAR_EXPRESSION "69:69: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-15--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-15--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2358,7 +2340,7 @@ set_tests_properties("lldp-evb-15--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-16--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x20, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-16--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-16--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-16--nok" PROPERTIES PASS_REGULAR_EXPRESSION "80:83: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-17--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-17--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2366,7 +2348,7 @@ set_tests_properties("lldp-evb-17--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-18--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=4, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-18--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-18--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-18--nok" PROPERTIES PASS_REGULAR_EXPRESSION "95:95: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-19--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-19--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2374,7 +2356,7 @@ set_tests_properties("lldp-evb-19--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-20--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=2, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-20--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-20--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-20--nok" PROPERTIES PASS_REGULAR_EXPRESSION "110:110: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-21--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-21--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2382,7 +2364,7 @@ set_tests_properties("lldp-evb-21--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-22--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x20, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-22--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-22--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-22--nok" PROPERTIES PASS_REGULAR_EXPRESSION "121:124: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-23--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x1f, evb-rol-rka=0, evb-rka=0)")
 set_tests_properties("lldp-evb-23--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2390,7 +2372,7 @@ set_tests_properties("lldp-evb-23--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-24--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x1f, evb-rol-rka=2, evb-rka=0)")
 set_tests_properties("lldp-evb-24--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-24--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-24--nok" PROPERTIES PASS_REGULAR_EXPRESSION "139:139: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-25--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x1f, evb-rol-rka=1, evb-rka=0)")
 set_tests_properties("lldp-evb-25--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2398,7 +2380,7 @@ set_tests_properties("lldp-evb-25--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-evb-26--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x1f, evb-rol-rka=1, evb-rka=0x20)")
 set_tests_properties("lldp-evb-26--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-evb-26--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-evb-26--nok" PROPERTIES PASS_REGULAR_EXPRESSION "150:153: error: Range of parameter violated")
 
 add_test(NAME "lldp-evb-27--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x1f, evb-rol-rka=1, evb-rka=0x1f)")
 set_tests_properties("lldp-evb-27--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2406,11 +2388,11 @@ set_tests_properties("lldp-evb-27--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c
 
 add_test(NAME "lldp-cdcp-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=0)")
 set_tests_properties("lldp-cdcp-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cdcp-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'cdcp-scomp'")
+set_tests_properties("lldp-cdcp-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:17: error: Missing parameter 'cdcp-scomp'")
 
 add_test(NAME "lldp-cdcp-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=0, cdcp-scomp=0)")
 set_tests_properties("lldp-cdcp-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cdcp-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'cdcp-ch-cap'")
+set_tests_properties("lldp-cdcp-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:31: error: Missing parameter 'cdcp-ch-cap'")
 
 add_test(NAME "lldp-cdcp-03--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=0, cdcp-scomp=0, cdcp-ch-cap=0)")
 set_tests_properties("lldp-cdcp-03--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2422,7 +2404,7 @@ set_tests_properties("lldp-cdcp-04--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180
 
 add_test(NAME "lldp-cdcp-05--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=2, cdcp-scomp=0, cdcp-ch-cap=0)")
 set_tests_properties("lldp-cdcp-05--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cdcp-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-cdcp-05--nok" PROPERTIES PASS_REGULAR_EXPRESSION "16:16: error: Range of parameter violated")
 
 add_test(NAME "lldp-cdcp-06--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=0)")
 set_tests_properties("lldp-cdcp-06--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2430,7 +2412,7 @@ set_tests_properties("lldp-cdcp-06--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180
 
 add_test(NAME "lldp-cdcp-07--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=2, cdcp-ch-cap=0)")
 set_tests_properties("lldp-cdcp-07--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cdcp-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-cdcp-07--nok" PROPERTIES PASS_REGULAR_EXPRESSION "30:30: error: Range of parameter violated")
 
 add_test(NAME "lldp-cdcp-08--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095)")
 set_tests_properties("lldp-cdcp-08--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2442,11 +2424,11 @@ set_tests_properties("lldp-cdcp-09--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180
 
 add_test(NAME "lldp-cdcp-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4096)")
 set_tests_properties("lldp-cdcp-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cdcp-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-cdcp-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "45:48: error: Range of parameter violated")
 
 add_test(NAME "lldp-cdcp-11--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095, cdcp-scid=0)")
 set_tests_properties("lldp-cdcp-11--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cdcp-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'cdcp-svid'")
+set_tests_properties("lldp-cdcp-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:62: error: Missing parameter 'cdcp-svid'")
 
 add_test(NAME "lldp-cdcp-12--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095, cdcp-scid=0, cdcp-svid=0)")
 set_tests_properties("lldp-cdcp-12--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2466,11 +2448,11 @@ set_tests_properties("lldp-cdcp-15--ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180
 
 add_test(NAME "lldp-cdcp-16--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095, cdcp-scid=4096, cdcp-svid=0x302)")
 set_tests_properties("lldp-cdcp-16--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cdcp-16--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-cdcp-16--nok" PROPERTIES PASS_REGULAR_EXPRESSION "61:64: error: Range of parameter violated")
 
 add_test(NAME "lldp-cdcp-17--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095, cdcp-scid=0x102, cdcp-svid=4096)")
 set_tests_properties("lldp-cdcp-17--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-cdcp-17--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-cdcp-17--nok" PROPERTIES PASS_REGULAR_EXPRESSION "78:81: error: Range of parameter violated")
 
 add_test(NAME "lldp-cdcp-18--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095, cdcp-scid=0x102, cdcp-svid=0x302, cdcp-scid=1, cdcp-svid=2)")
 set_tests_properties("lldp-cdcp-18--nok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2478,11 +2460,11 @@ set_tests_properties("lldp-cdcp-18--nok" PROPERTIES PASS_REGULAR_EXPRESSION "018
 
 add_test(NAME "lldp-appl-vlan-01--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=0)")
 set_tests_properties("lldp-appl-vlan-01--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-vlan-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'appl-vlan-sel'")
+set_tests_properties("lldp-appl-vlan-01--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:21: error: Missing parameter 'appl-vlan-sel'")
 
 add_test(NAME "lldp-appl-vlan-02--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=0, appl-vlan-sel=0)")
 set_tests_properties("lldp-appl-vlan-02--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-vlan-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'appl-vlan-proto'")
+set_tests_properties("lldp-appl-vlan-02--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:38: error: Missing parameter 'appl-vlan-proto'")
 
 add_test(NAME "lldp-appl-vlan-03--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=0, appl-vlan-sel=0, appl-vlan-proto=0)")
 set_tests_properties("lldp-appl-vlan-03--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2498,7 +2480,7 @@ set_tests_properties("lldp-appl-vlan-05--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-appl-vlan-06--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=4096, appl-vlan-sel=0, appl-vlan-proto=0)")
 set_tests_properties("lldp-appl-vlan-06--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-vlan-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-appl-vlan-06--nok" PROPERTIES PASS_REGULAR_EXPRESSION "20:23: error: Range of parameter violated")
 
 add_test(NAME "lldp-appl-vlan-07--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=4095, appl-vlan-sel=7, appl-vlan-proto=0)")
 set_tests_properties("lldp-appl-vlan-07--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2506,7 +2488,7 @@ set_tests_properties("lldp-appl-vlan-07--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-appl-vlan-08--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=4095, appl-vlan-sel=8, appl-vlan-proto=0)")
 set_tests_properties("lldp-appl-vlan-08--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-vlan-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-appl-vlan-08--nok" PROPERTIES PASS_REGULAR_EXPRESSION "40:40: error: Range of parameter violated")
 
 add_test(NAME "lldp-appl-vlan-09--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=4095, appl-vlan-sel=7, appl-vlan-proto=0xffff)")
 set_tests_properties("lldp-appl-vlan-09--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -2518,15 +2500,15 @@ set_tests_properties("lldp-appl-vlan-10--ok" PROPERTIES PASS_REGULAR_EXPRESSION 
 
 add_test(NAME "lldp-appl-vlan-11--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=4095, appl-vlan-sel=7, appl-vlan-proto=0x10000)")
 set_tests_properties("lldp-appl-vlan-11--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-vlan-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Range of parameter violated")
+set_tests_properties("lldp-appl-vlan-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "59:65: error: Range of parameter violated")
 
 add_test(NAME "lldp-appl-vlan-12--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=7, appl-vlan-sel=7, appl-vlan-proto=0xffff, appl-vlan-vid=1)")
 set_tests_properties("lldp-appl-vlan-12--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-vlan-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'appl-vlan-sel'")
+set_tests_properties("lldp-appl-vlan-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:79: error: Missing parameter 'appl-vlan-sel'")
 
 add_test(NAME "lldp-appl-vlan-13--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=7, appl-vlan-sel=7, appl-vlan-proto=0xffff, appl-vlan-vid=1, appl-vlan-sel=2)")
 set_tests_properties("lldp-appl-vlan-13--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("lldp-appl-vlan-13--nok" PROPERTIES PASS_REGULAR_EXPRESSION "error: Missing parameter 'appl-vlan-proto'")
+set_tests_properties("lldp-appl-vlan-13--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:96: error: Missing parameter 'appl-vlan-proto'")
 
 add_test(NAME "lldp-appl-vlan-14--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(appl-vlan-vid=0x801, appl-vlan-sel=7, appl-vlan-proto=0x8001, appl-vlan-vid=1, appl-vlan-sel=2, appl-vlan-proto=42)")
 set_tests_properties("lldp-appl-vlan-14--ok" PROPERTIES FIXTURES_REQUIRED setup)

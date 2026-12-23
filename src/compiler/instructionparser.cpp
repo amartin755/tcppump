@@ -58,6 +58,11 @@ cInstructionParser::~cInstructionParser ()
 
 void cInstructionParser::parse (const char* instruction, cResult& result, bool ignoreTrailingGarbage, bool noEthHeader)
 {
+    // A cResult may be reused for multiple instructions.  Do not retain the
+    // previous packet pointer: on a parse error it must not be mistaken for a
+    // partially created packet and deleted.
+    result.packets = nullptr;
+
     const char* prevInstruction = m_currentInstruction; // save in case of recursion
     m_currentInstruction = instruction;
 

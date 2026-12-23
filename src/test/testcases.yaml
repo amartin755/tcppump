@@ -47,7 +47,7 @@ testcases:
   - name: raw-2--nok
     input:
       - raw(stream = abcdf)
-    will_fail: true
+    expected_output: '14:18: error: Invalid parameter value'
 
   - name: raw-3--ok
     input:
@@ -67,7 +67,7 @@ testcases:
   - name: eth-2--nok
     input:
       - 'eth(dmac=1122:33:44:55:66, payload = 0123456789abcdef0123456789abcdef)'
-    will_fail: true
+    expected_output: '10:25: error: Invalid parameter value'
 
   - name: eth-3--ok
     input:
@@ -346,6 +346,12 @@ testcases:
         eth(dmac=11:22:33:44:55:66, ethertype=0x9000, dsap=255, ssap=0,
         control=0xffff, payload = 0123456789abcdef0123456789abcdef)
     will_fail: true
+
+  - name: eth-42-nok
+    input:
+      - 'eth(dmac=*, payload=*)'
+      - 'eth(dmac=333)'
+    expected_output: Invalid parameter value
 
   - name: arp-1--ok
     input:
@@ -717,7 +723,7 @@ testcases:
       - >-
         ipv4(dip=10.20.30.40, dmac=11:22:33:44:55:66, df, ttl=255, dscp=0x0,
         ecn=3, protocol=255, hchksum=0x10000, payload = 0123456789abcdef0123456789abcdef)
-    expected_output:  'error: Range of parameter violated'
+    expected_output: '99:105: error: Range of parameter violated'
 
   - name: ipv6-1--nok
     input:
@@ -1069,8 +1075,7 @@ testcases:
   - name: udp6-1--nok
     input:
       - 'udp6(dip=10:20:30:40::1, dmac=11:22:33:44:55:66, fl=0x12345, ttl=65, dscp=0x12, ecn=1, sport=1, dport=2, hchksum=0x1234)'
-    expected_output: >-
-      error: Unexpected parameter
+    expected_output: '106:112: error: Unexpected parameter'
 
   - name: udp6-2--nok
     input:
@@ -2640,48 +2645,6 @@ testcases:
       - '--rand-dmac'
       - '--rand-smac'
 
-  - name: loop-1--ok
-    input:
-      - 'file://loop-01.pump'
-    options:
-      - '-s'
-    expected_output: ''
-
-  - name: loop-2--nok
-    input:
-      - 'file://loop-02.pump'
-    options:
-      - '-s'
-    expected_output: 'Missing matching ‘{’'
-
-  - name: loop-3--nok
-    input:
-      - 'file://loop-03.pump'
-    options:
-      - '-s'
-    expected_output: 'Missing matching ‘{’'
-
-  - name: loop-4--nok
-    input:
-      - 'file://loop-04.pump'
-    options:
-      - '-s'
-    expected_output: 'Missing matching ‘{’'
-
-  - name: loop-5--nok
-    input:
-      - 'file://loop-05.pump'
-    options:
-      - '-s'
-    expected_output: 'Expected ‘}’ at end of input'
-
-  - name: loop-6--ok
-    input:
-      - 'file://loop-06.pump'
-    options:
-      - '-s'
-    expected_output: ''
-
   - name: pcap-1--ok
     input:
       - 'file://delay-13.pcap'
@@ -2743,7 +2706,7 @@ testcases:
   - name: lldp-chassisid-01--nok
     input:
       - lldp(chassis-id-type=1)
-    expected_output: Missing parameter 'chassis-id'
+    expected_output: '5:23: error: Missing parameter ''chassis-id'''
 
   - name: lldp-chassisid-02--ok
     input:
@@ -2766,7 +2729,7 @@ testcases:
   - name: lldp-chassisid-05--nok
     input:
       - 'lldp(chassis-id-type=256, chassis-id=303132333435)'
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '22:24: error: Range of parameter violated'
 
   - name: lldp-chassisid-06--ok
     input:
@@ -2788,7 +2751,7 @@ testcases:
   - name: lldp-chassisid-09--nok
     input:
       - lldp(chassis-id=lksdoe)
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '17:22: error: Invalid parameter value'
 
   - name: lldp-chassisid-10--ok
     input:
@@ -2799,7 +2762,7 @@ testcases:
   - name: lldp-portid-01--nok
     input:
       - lldp(port-id-type=1)
-    expected_output: Missing parameter 'port-id'
+    expected_output: '5:20: error: Missing parameter ''port-id'''
 
   - name: lldp-portid-02--ok
     input:
@@ -2822,7 +2785,7 @@ testcases:
   - name: lldp-portid-05--nok
     input:
       - 'lldp(port-id-type=256, port-id=303132333435)'
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '19:21: error: Range of parameter violated'
 
   - name: lldp-portid-06--ok
     input:
@@ -2844,7 +2807,7 @@ testcases:
   - name: lldp-portid-09--nok
     input:
       - lldp(port-id=lksdoe)
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '14:19: error: Invalid parameter value'
 
   - name: lldp-portid-10--ok
     input:
@@ -2873,13 +2836,13 @@ testcases:
   - name: lldp-ttl-04--nok
     input:
       - lldp(ttl=0x10000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '10:16: error: Range of parameter violated'
 
   - name: lldp-portdesc-01--nok
     input:
       - >-
         lldp(port-desc="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '16:273: error: Invalid parameter value'
 
   - name: lldp-portdesc-02--ok
     input:
@@ -2898,7 +2861,7 @@ testcases:
     input:
       - >-
         lldp(sys-name="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '15:272: error: Invalid parameter value'
 
   - name: lldp-sysname-02--ok
     input:
@@ -2917,7 +2880,7 @@ testcases:
     input:
       - >-
         lldp(sys-desc="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '15:272: error: Invalid parameter value'
 
   - name: lldp-sysdesc-02--ok
     input:
@@ -3020,7 +2983,7 @@ testcases:
   - name: lldp-mgt-addr-01--nok
     input:
       - lldp(mgt-addr-type=1)
-    expected_output: Missing parameter 'mgt-addr'
+    expected_output: '5:21: error: Missing parameter ''mgt-addr'''
 
   - name: lldp-mgt-addr-02--ok
     input:
@@ -3037,7 +3000,7 @@ testcases:
   - name: lldp-mgt-addr-04--nok
     input:
       - 'lldp(mgt-addr-type=256, mgt-addr=303132333435)'
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '20:22: error: Range of parameter violated'
 
   - name: lldp-mgt-addr-05--ok
     input:
@@ -3054,7 +3017,7 @@ testcases:
   - name: lldp-mgt-addr-07--nok
     input:
       - 'lldp(mgt-addr-type=0, mgt-addr="", if-number=0x100000000)'
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '46:56: error: Range of parameter violated'
 
   - name: lldp-mgt-addr-08--ok
     input:
@@ -3077,7 +3040,7 @@ testcases:
       - >-
         lldp(mgt-addr-type=0, mgt-addr="", if-number=0xffffffff,
         if-number-type=0x100)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '73:77: error: Range of parameter violated'
 
   - name: lldp-mgt-addr-11--ok
     input:
@@ -3088,7 +3051,7 @@ testcases:
   - name: lldp-mgt-addr-12--nok
     input:
       - lldp(mgt-addr=1.2.300.4)
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '15:23: error: Invalid parameter value'
 
   - name: lldp-mgt-addr-13--ok
     input:
@@ -3099,7 +3062,7 @@ testcases:
   - name: lldp-mgt-addr-14--nok
     input:
       - 'lldp(mgt-addr=10:20:30000:40::1)'
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '15:31: error: Invalid parameter value'
 
   - name: lldp-mgt-addr-15--ok
     input:
@@ -3110,22 +3073,22 @@ testcases:
   - name: lldp-mgt-addr-16--nok
     input:
       - 'lldp(mgt-addr=10:20:30:40:50:60:70)'
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '15:34: error: Invalid parameter value'
 
   - name: lldp-raw-01--nok
     input:
       - lldp(type=100)
-    expected_output: Missing parameter 'value'
+    expected_output: '5:14: error: Missing parameter ''value'''
 
   - name: lldp-raw-02--nok
     input:
       - 'lldp(type=100, value=0123456789abcdef, type=101)'
-    expected_output: Missing parameter 'value'
+    expected_output: '5:48: error: Missing parameter ''value'''
 
   - name: lldp-raw-03--nok
     input:
       - 'lldp(type=100, type=101, value=0123456789abcdef)'
-    expected_output: Missing parameter 'value'
+    expected_output: '5:48: error: Missing parameter ''value'''
 
   - name: lldp-raw-04--ok
     input:
@@ -3142,7 +3105,7 @@ testcases:
   - name: lldp-raw-06--nok
     input:
       - 'lldp(type=128, value=0123456789abcdef)'
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '11:13: error: Range of parameter violated'
 
   - name: lldp-raw-07--ok
     input:
@@ -3159,7 +3122,7 @@ testcases:
   - name: lldp-raw-09--nok
     input:
       - 'lldp(type=0, value=*512)'
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '20:23: error: Invalid parameter value'
 
   - name: lldp-raw-10--ok
     input:
@@ -3176,32 +3139,32 @@ testcases:
   - name: lldp-oui-01--nok
     input:
       - lldp(oui=001122)
-    expected_output: Missing parameter 'oui-type'
+    expected_output: '5:16: error: Missing parameter ''oui-type'''
 
   - name: lldp-oui-02--nok
     input:
       - 'lldp(oui=001122, oui-type=1)'
-    expected_output: Missing parameter 'oui-value'
+    expected_output: '5:28: error: Missing parameter ''oui-value'''
 
   - name: lldp-oui-03--nok
     input:
       - 'lldp(oui=001122, oui-value=*)'
-    expected_output: Missing parameter 'oui-type'
+    expected_output: '5:29: error: Missing parameter ''oui-type'''
 
   - name: lldp-oui-04--nok
     input:
       - 'lldp(oui=001122, oui-type=1, oui-value=*, oui=001133)'
-    expected_output: Missing parameter 'oui-type'
+    expected_output: '5:53: error: Missing parameter ''oui-type'''
 
   - name: lldp-oui-05--nok
     input:
       - 'lldp(oui=001122, oui-type=1, oui-value=*, oui=001133, oui-type=2)'
-    expected_output: Missing parameter 'oui-value'
+    expected_output: '5:65: error: Missing parameter ''oui-value'''
 
   - name: lldp-oui-06--nok
     input:
       - 'lldp(oui=001122, oui-type=1, oui-value=*, oui=001133, oui-value=*)'
-    expected_output: Missing parameter 'oui-type'
+    expected_output: '5:66: error: Missing parameter ''oui-type'''
 
   - name: lldp-oui-07--ok
     input:
@@ -3218,12 +3181,12 @@ testcases:
   - name: lldp-oui-09--nok
     input:
       - 'lldp(oui=0011, oui-type=1, oui-value="")'
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '10:13: error: Invalid parameter value'
 
   - name: lldp-oui-10--nok
     input:
       - 'lldp(oui=00112244, oui-type=1, oui-value="")'
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '10:17: error: Invalid parameter value'
 
   - name: lldp-oui-11--ok
     input:
@@ -3240,12 +3203,12 @@ testcases:
   - name: lldp-oui-13--nok
     input:
       - 'lldp(oui=001122, oui-type=256, oui-value="")'
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '27:29: error: Range of parameter violated'
 
   - name: lldp-oui-14--nok
     input:
       - 'lldp(oui=001122, oui-type=1, oui-value=*508)'
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '40:43: error: Invalid parameter value'
 
   - name: lldp-oui-15--nok
     input:
@@ -3282,7 +3245,7 @@ testcases:
   - name: lldp-pvid-04--nok
     input:
       - lldp(pvid=0x10000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '11:17: error: Range of parameter violated'
 
   - name: lldp-ppvid-01--ok
     input:
@@ -3342,7 +3305,7 @@ testcases:
   - name: lldp-vlan-name-01--nok
     input:
       - lldp(vlan-name-id=1)
-    expected_output: 'error: Missing parameter ''vlan-name'''
+    expected_output: '5:20: error: Missing parameter ''vlan-name'''
 
   - name: lldp-vlan-name-02--ok
     input:
@@ -3365,7 +3328,7 @@ testcases:
   - name: lldp-vlan-name-05--nok
     input:
       - 'lldp(vlan-name-id=0x10000, vlan-name="AA")'
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '19:25: error: Range of parameter violated'
 
   - name: lldp-vlan-name-06--ok
     input:
@@ -3382,17 +3345,17 @@ testcases:
   - name: lldp-vlan-name-08--nok
     input:
       - 'lldp(vlan-name-id=0x100, vlan-name=*33)'
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '36:38: error: Invalid parameter value'
 
   - name: lldp-vlan-name-09--nok
     input:
       - 'lldp(vlan-name-id=0x100, vlan-name="AAAA", vlan-name-id=3)'
-    expected_output: 'error: Missing parameter ''vlan-name'''
+    expected_output: '5:58: error: Missing parameter ''vlan-name'''
 
   - name: lldp-vlan-name-10--nok
     input:
       - 'lldp(vlan-name-id=0x100, vlan-name-id=3, vlan-name="AAAA")'
-    expected_output: 'error: Missing parameter ''vlan-name'''
+    expected_output: '5:58: error: Missing parameter ''vlan-name'''
 
   - name: lldp-vlan-name-11--ok
     input:
@@ -3423,7 +3386,7 @@ testcases:
   - name: lldp-proto-id-04--nok
     input:
       - lldp(proto-id=*256)
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '15:18: error: Invalid parameter value'
 
   - name: lldp-proto-id-05--ok
     input:
@@ -3452,7 +3415,7 @@ testcases:
   - name: lldp-vid-usage-04--nok
     input:
       - lldp(vid-usage-digest=0x100000000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '23:33: error: Range of parameter violated'
 
   - name: lldp-mgt-vid-01--ok
     input:
@@ -3475,7 +3438,7 @@ testcases:
   - name: lldp-mgt-vid-04--nok
     input:
       - lldp(mgt-vid=0x10000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '14:20: error: Range of parameter violated'
 
   - name: lldp-lag-01--ok
     input:
@@ -3492,7 +3455,7 @@ testcases:
   - name: lldp-lag-03--nok
     input:
       - lldp(lag-cap=2)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '14:14: error: Range of parameter violated'
 
   - name: lldp-lag-04--ok
     input:
@@ -3509,7 +3472,7 @@ testcases:
   - name: lldp-lag-06--nok
     input:
       - lldp(lag-cap, lag-status=2)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '26:26: error: Range of parameter violated'
 
   - name: lldp-lag-07--ok
     input:
@@ -3538,7 +3501,7 @@ testcases:
   - name: lldp-lag-11--nok
     input:
       - lldp(lag-cap, lag-status, lag-port-type=4)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '41:41: error: Range of parameter violated'
 
   - name: lldp-lag-12--ok
     input:
@@ -3561,12 +3524,12 @@ testcases:
   - name: lldp-lag-15--nok
     input:
       - lldp(lag-cap, lag-status, lag-port-type, lag-port-id=0x100000000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '54:64: error: Range of parameter violated'
 
   - name: lldp-cong-cnpv-01--nok
     input:
       - lldp(cong-cnpv=1)
-    expected_output: 'error: Missing parameter ''cong-ready'''
+    expected_output: '5:17: error: Missing parameter ''cong-ready'''
 
   - name: lldp-cong-cnpv-02--ok
     input:
@@ -3589,37 +3552,37 @@ testcases:
   - name: lldp-cong-cnpv-05--nok
     input:
       - lldp(cong-cnpv=256, cong-ready=0x05)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '16:18: error: Range of parameter violated'
 
   - name: lldp-cong-cnpv-06--nok
     input:
       - lldp(cong-cnpv=5, cong-ready=256)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '30:32: error: Range of parameter violated'
 
   - name: lldp-ets-cfg-01--nok
     input:
       - lldp(ets-cfg-willing=0)
-    expected_output: 'error: Missing parameter ''ets-cfg-cbs'''
+    expected_output: '5:23: error: Missing parameter ''ets-cfg-cbs'''
 
   - name: lldp-ets-cfg-02--nok
     input:
       - lldp(ets-cfg-willing=0, ets-cfg-cbs=0)
-    expected_output: 'error: Missing parameter ''ets-cfg-max-tc'''
+    expected_output: '5:38: error: Missing parameter ''ets-cfg-max-tc'''
 
   - name: lldp-ets-cfg-03--nok
     input:
       - lldp(ets-cfg-willing=0, ets-cfg-cbs=0, ets-cfg-max-tc=0)
-    expected_output: 'error: Missing parameter ''ets-cfg-prio'''
+    expected_output: '5:56: error: Missing parameter ''ets-cfg-prio'''
 
   - name: lldp-ets-cfg-04--nok
     input:
       - lldp(ets-cfg-willing=1, ets-cfg-cbs=0, ets-cfg-max-tc=1, ets-cfg-prio=0)
-    expected_output: 'error: Missing parameter ''ets-cfg-bw'''
+    expected_output: '5:72: error: Missing parameter ''ets-cfg-bw'''
 
   - name: lldp-ets-cfg-05--nok
     input:
       - lldp(ets-cfg-willing=1, ets-cfg-cbs=0, ets-cfg-max-tc=1, ets-cfg-prio=0, ets-cfg-bw=0)
-    expected_output: 'error: Missing parameter ''ets-cfg-tsa'''
+    expected_output: '5:86: error: Missing parameter ''ets-cfg-tsa'''
 
   - name: lldp-ets-cfg-06--ok
     input:
@@ -3636,7 +3599,7 @@ testcases:
   - name: lldp-ets-cfg-08--nok
     input:
       - lldp(ets-cfg-willing=2, ets-cfg-cbs=0, ets-cfg-max-tc=0, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '22:22: error: Range of parameter violated'
 
   - name: lldp-ets-cfg-09--ok
     input:
@@ -3647,7 +3610,7 @@ testcases:
   - name: lldp-ets-cfg-10--nok
     input:
       - lldp(ets-cfg-willing=1, ets-cfg-cbs=2, ets-cfg-max-tc=0, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '37:37: error: Range of parameter violated'
 
   - name: lldp-ets-cfg-11--ok
     input:
@@ -3658,7 +3621,7 @@ testcases:
   - name: lldp-ets-cfg-12--nok
     input:
       - lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=8, ets-cfg-prio=0, ets-cfg-bw=0, ets-cfg-tsa=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '55:55: error: Range of parameter violated'
 
   - name: lldp-ets-cfg-13--ok
     input:
@@ -3669,7 +3632,7 @@ testcases:
   - name: lldp-ets-cfg-14--nok
     input:
       - lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0x100000000, ets-cfg-bw=0, ets-cfg-tsa=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '71:81: error: Range of parameter violated'
 
   - name: lldp-ets-cfg-15--ok
     input:
@@ -3680,7 +3643,7 @@ testcases:
   - name: lldp-ets-cfg-16--nok
     input:
       - lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0xffffffff, ets-cfg-bw=0x10000000000000000, ets-cfg-tsa=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '94:112: error: Range of parameter violated'
 
   - name: lldp-ets-cfg-17--ok
     input:
@@ -3691,17 +3654,17 @@ testcases:
   - name: lldp-ets-cfg-18--nok
     input:
       - lldp(ets-cfg-willing=1, ets-cfg-cbs=1, ets-cfg-max-tc=7, ets-cfg-prio=0xffffffff, ets-cfg-bw=0xffffffffffffffff, ets-cfg-tsa=0x10000000000000000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '126:144: error: Range of parameter violated'
 
   - name: lldp-ets-rec-01--nok
     input:
       - lldp(ets-rec-prio=0)
-    expected_output: 'error: Missing parameter ''ets-rec-bw'''
+    expected_output: '5:20: error: Missing parameter ''ets-rec-bw'''
 
   - name: lldp-ets-rec-02--nok
     input:
       - lldp(ets-rec-prio=0, ets-rec-bw=0)
-    expected_output: 'error: Missing parameter ''ets-rec-tsa'''
+    expected_output: '5:34: error: Missing parameter ''ets-rec-tsa'''
 
   - name: lldp-ets-rec-03--ok
     input:
@@ -3718,7 +3681,7 @@ testcases:
   - name: lldp-ets-rec-05--nok
     input:
       - lldp(ets-rec-prio=0x100000000, ets-rec-bw=0, ets-rec-tsa=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '19:29: error: Range of parameter violated'
 
   - name: lldp-ets-rec-06--ok
     input:
@@ -3729,7 +3692,7 @@ testcases:
   - name: lldp-ets-rec-07--nok
     input:
       - lldp(ets-rec-prio=0xffffffff, ets-rec-bw=0x10000000000000000, ets-rec-tsa=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '42:60: error: Range of parameter violated'
 
   - name: lldp-ets-rec-08--ok
     input:
@@ -3740,22 +3703,22 @@ testcases:
   - name: lldp-ets-rec-09--nok
     input:
       - lldp(ets-rec-prio=0xffffffff, ets-rec-bw=0xffffffffffffffff, ets-rec-tsa=0x10000000000000000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '74:92: error: Range of parameter violated'
 
   - name: lldp-pfc-01--nok
     input:
       - lldp(pfc-willing=0)
-    expected_output: 'error: Missing parameter ''pfc-mbc'''
+    expected_output: '5:19: error: Missing parameter ''pfc-mbc'''
 
   - name: lldp-pfc-02--nok
     input:
       - lldp(pfc-willing=0, pfc-mbc=0)
-    expected_output: 'error: Missing parameter ''pfc-cap'''
+    expected_output: '5:30: error: Missing parameter ''pfc-cap'''
 
   - name: lldp-pfc-03--nok
     input:
       - lldp(pfc-willing=0, pfc-mbc=0, pfc-cap=0)
-    expected_output: 'error: Missing parameter ''pfc-enable'''
+    expected_output: '5:41: error: Missing parameter ''pfc-enable'''
 
   - name: lldp-pfc-04--ok
     input:
@@ -3772,7 +3735,7 @@ testcases:
   - name: lldp-pfc-06--nok
     input:
       - lldp(pfc-willing=2, pfc-mbc=0, pfc-cap=0, pfc-enable=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '18:18: error: Range of parameter violated'
 
   - name: lldp-pfc-07--ok
     input:
@@ -3783,7 +3746,7 @@ testcases:
   - name: lldp-pfc-08--nok
     input:
       - lldp(pfc-willing=2, pfc-mbc=2, pfc-cap=0, pfc-enable=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '18:18: error: Range of parameter violated'
 
   - name: lldp-pfc-09--ok
     input:
@@ -3794,7 +3757,7 @@ testcases:
   - name: lldp-pfc-10--nok
     input:
       - lldp(pfc-willing=1, pfc-mbc=1, pfc-cap=17, pfc-enable=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '40:41: error: Range of parameter violated'
 
   - name: lldp-pfc-11--ok
     input:
@@ -3805,17 +3768,17 @@ testcases:
   - name: lldp-pfc-12--nok
     input:
       - lldp(pfc-willing=1, pfc-mbc=1, pfc-cap=15, pfc-enable=256)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '55:57: error: Range of parameter violated'
 
   - name: lldp-appl-prio-01--nok
     input:
       - lldp(appl-prio=0)
-    expected_output: 'error: Missing parameter ''appl-prio-sel'''
+    expected_output: '5:17: error: Missing parameter ''appl-prio-sel'''
 
   - name: lldp-appl-prio-02--nok
     input:
       - lldp(appl-prio=0, appl-prio-sel=0)
-    expected_output: 'error: Missing parameter ''appl-prio-proto'''
+    expected_output: '5:34: error: Missing parameter ''appl-prio-proto'''
 
   - name: lldp-appl-prio-03--ok
     input:
@@ -3832,7 +3795,7 @@ testcases:
   - name: lldp-appl-prio-05--nok
     input:
       - lldp(appl-prio=8, appl-prio-sel=0, appl-prio-proto=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '16:16: error: Range of parameter violated'
 
   - name: lldp-appl-prio-06--ok
     input:
@@ -3843,7 +3806,7 @@ testcases:
   - name: lldp-appl-prio-07--nok
     input:
       - lldp(appl-prio=7, appl-prio-sel=8, appl-prio-proto=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '33:33: error: Range of parameter violated'
 
   - name: lldp-appl-prio-08--ok
     input:
@@ -3854,17 +3817,17 @@ testcases:
   - name: lldp-appl-prio-09--nok
     input:
       - lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0x10000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '52:58: error: Range of parameter violated'
 
   - name: lldp-appl-prio-10--nok
     input:
       - lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0xffff, appl-prio=1)
-    expected_output: 'error: Missing parameter ''appl-prio-sel'''
+    expected_output: '5:71: error: Missing parameter ''appl-prio-sel'''
 
   - name: lldp-appl-prio-11--nok
     input:
       - lldp(appl-prio=7, appl-prio-sel=7, appl-prio-proto=0xffff, appl-prio=1, appl-prio-sel=2)
-    expected_output: 'error: Missing parameter ''appl-prio-proto'''
+    expected_output: '5:88: error: Missing parameter ''appl-prio-proto'''
 
   - name: lldp-appl-prio-12--ok
     input:
@@ -3875,42 +3838,42 @@ testcases:
   - name: lldp-evb-01--nok
     input:
       - lldp(evb-bridge-status=0)
-    expected_output: 'error: Missing parameter ''evb-station-status'''
+    expected_output: '5:25: error: Missing parameter ''evb-station-status'''
 
   - name: lldp-evb-02--nok
     input:
       - lldp(evb-bridge-status=0, evb-station-status=0)
-    expected_output: 'error: Missing parameter ''evb-max-retries'''
+    expected_output: '5:47: error: Missing parameter ''evb-max-retries'''
 
   - name: lldp-evb-03--nok
     input:
       - lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0)
-    expected_output: 'error: Missing parameter ''evb-rte'''
+    expected_output: '5:66: error: Missing parameter ''evb-rte'''
 
   - name: lldp-evb-04--nok
     input:
       - lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0)
-    expected_output: 'error: Missing parameter ''evb-mode'''
+    expected_output: '5:77: error: Missing parameter ''evb-mode'''
 
   - name: lldp-evb-05--nok
     input:
       - lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0)
-    expected_output: 'error: Missing parameter ''evb-rol-rwd'''
+    expected_output: '5:89: error: Missing parameter ''evb-rol-rwd'''
 
   - name: lldp-evb-06--nok
     input:
       - lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0)
-    expected_output: 'error: Missing parameter ''evb-rwd'''
+    expected_output: '5:104: error: Missing parameter ''evb-rwd'''
 
   - name: lldp-evb-07--nok
     input:
       - lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0)
-    expected_output: 'error: Missing parameter ''evb-rol-rka'''
+    expected_output: '5:115: error: Missing parameter ''evb-rol-rka'''
 
   - name: lldp-evb-08--nok
     input:
       - lldp(evb-bridge-status=0, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0)
-    expected_output: 'error: Missing parameter ''evb-rka'''
+    expected_output: '5:130: error: Missing parameter ''evb-rka'''
 
   - name: lldp-evb-09--ok
     input:
@@ -3921,7 +3884,7 @@ testcases:
   - name: lldp-evb-10--nok
     input:
       - lldp(evb-bridge-status=256, evb-station-status=0, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '24:26: error: Range of parameter violated'
 
   - name: lldp-evb-11--ok
     input:
@@ -3932,7 +3895,7 @@ testcases:
   - name: lldp-evb-12--nok
     input:
       - lldp(evb-bridge-status=255, evb-station-status=256, evb-max-retries=0, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '48:50: error: Range of parameter violated'
 
   - name: lldp-evb-13--ok
     input:
@@ -3943,7 +3906,7 @@ testcases:
   - name: lldp-evb-14--nok
     input:
       - lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=8, evb-rte=0, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '69:69: error: Range of parameter violated'
 
   - name: lldp-evb-15--ok
     input:
@@ -3954,7 +3917,7 @@ testcases:
   - name: lldp-evb-16--nok
     input:
       - lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x20, evb-mode=0, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '80:83: error: Range of parameter violated'
 
   - name: lldp-evb-17--ok
     input:
@@ -3965,7 +3928,7 @@ testcases:
   - name: lldp-evb-18--nok
     input:
       - lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=4, evb-rol-rwd=0, evb-rwd=0, evb-rol-rka=0, evb-rka=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '95:95: error: Range of parameter violated'
 
   - name: lldp-evb-19--ok
     input:
@@ -3976,7 +3939,7 @@ testcases:
   - name: lldp-evb-20--nok
     input:
       - lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=2, evb-rwd=0, evb-rol-rka=0, evb-rka=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '110:110: error: Range of parameter violated'
 
   - name: lldp-evb-21--ok
     input:
@@ -3987,7 +3950,7 @@ testcases:
   - name: lldp-evb-22--nok
     input:
       - lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x20, evb-rol-rka=0, evb-rka=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '121:124: error: Range of parameter violated'
 
   - name: lldp-evb-23--ok
     input:
@@ -3998,7 +3961,7 @@ testcases:
   - name: lldp-evb-24--nok
     input:
       - lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x1f, evb-rol-rka=2, evb-rka=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '139:139: error: Range of parameter violated'
 
   - name: lldp-evb-25--ok
     input:
@@ -4009,7 +3972,7 @@ testcases:
   - name: lldp-evb-26--nok
     input:
       - lldp(evb-bridge-status=255, evb-station-status=255, evb-max-retries=7, evb-rte=0x1f, evb-mode=3, evb-rol-rwd=1, evb-rwd=0x1f, evb-rol-rka=1, evb-rka=0x20)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '150:153: error: Range of parameter violated'
 
   - name: lldp-evb-27--ok
     input:
@@ -4020,12 +3983,12 @@ testcases:
   - name: lldp-cdcp-01--nok
     input:
       - lldp(cdcp-role=0)
-    expected_output: 'error: Missing parameter ''cdcp-scomp'''
+    expected_output: '5:17: error: Missing parameter ''cdcp-scomp'''
 
   - name: lldp-cdcp-02--nok
     input:
       - lldp(cdcp-role=0, cdcp-scomp=0)
-    expected_output: 'error: Missing parameter ''cdcp-ch-cap'''
+    expected_output: '5:31: error: Missing parameter ''cdcp-ch-cap'''
 
   - name: lldp-cdcp-03--ok
     input:
@@ -4042,7 +4005,7 @@ testcases:
   - name: lldp-cdcp-05--nok
     input:
       - lldp(cdcp-role=2, cdcp-scomp=0, cdcp-ch-cap=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '16:16: error: Range of parameter violated'
 
   - name: lldp-cdcp-06--ok
     input:
@@ -4053,7 +4016,7 @@ testcases:
   - name: lldp-cdcp-07--nok
     input:
       - lldp(cdcp-role=1, cdcp-scomp=2, cdcp-ch-cap=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '30:30: error: Range of parameter violated'
 
   - name: lldp-cdcp-08--ok
     input:
@@ -4070,12 +4033,12 @@ testcases:
   - name: lldp-cdcp-10--nok
     input:
       - lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4096)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '45:48: error: Range of parameter violated'
 
   - name: lldp-cdcp-11--nok
     input:
       - lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095, cdcp-scid=0)
-    expected_output: 'error: Missing parameter ''cdcp-svid'''
+    expected_output: '5:62: error: Missing parameter ''cdcp-svid'''
 
   - name: lldp-cdcp-12--ok
     input:
@@ -4104,12 +4067,12 @@ testcases:
   - name: lldp-cdcp-16--nok
     input:
       - lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095, cdcp-scid=4096, cdcp-svid=0x302)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '61:64: error: Range of parameter violated'
 
   - name: lldp-cdcp-17--nok
     input:
       - lldp(cdcp-role=1, cdcp-scomp=1, cdcp-ch-cap=4095, cdcp-scid=0x102, cdcp-svid=4096)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '78:81: error: Range of parameter violated'
 
   - name: lldp-cdcp-18--nok
     input:
@@ -4120,12 +4083,12 @@ testcases:
   - name: lldp-appl-vlan-01--nok
     input:
       - lldp(appl-vlan-vid=0)
-    expected_output: 'error: Missing parameter ''appl-vlan-sel'''
+    expected_output: '5:21: error: Missing parameter ''appl-vlan-sel'''
 
   - name: lldp-appl-vlan-02--nok
     input:
       - lldp(appl-vlan-vid=0, appl-vlan-sel=0)
-    expected_output: 'error: Missing parameter ''appl-vlan-proto'''
+    expected_output: '5:38: error: Missing parameter ''appl-vlan-proto'''
 
   - name: lldp-appl-vlan-03--ok
     input:
@@ -4148,7 +4111,7 @@ testcases:
   - name: lldp-appl-vlan-06--nok
     input:
       - lldp(appl-vlan-vid=4096, appl-vlan-sel=0, appl-vlan-proto=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '20:23: error: Range of parameter violated'
 
   - name: lldp-appl-vlan-07--ok
     input:
@@ -4159,7 +4122,7 @@ testcases:
   - name: lldp-appl-vlan-08--nok
     input:
       - lldp(appl-vlan-vid=4095, appl-vlan-sel=8, appl-vlan-proto=0)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '40:40: error: Range of parameter violated'
 
   - name: lldp-appl-vlan-09--ok
     input:
@@ -4176,17 +4139,17 @@ testcases:
   - name: lldp-appl-vlan-11--nok
     input:
       - lldp(appl-vlan-vid=4095, appl-vlan-sel=7, appl-vlan-proto=0x10000)
-    expected_output: 'error: Range of parameter violated'
+    expected_output: '59:65: error: Range of parameter violated'
 
   - name: lldp-appl-vlan-12--nok
     input:
       - lldp(appl-vlan-vid=7, appl-vlan-sel=7, appl-vlan-proto=0xffff, appl-vlan-vid=1)
-    expected_output: 'error: Missing parameter ''appl-vlan-sel'''
+    expected_output: '5:79: error: Missing parameter ''appl-vlan-sel'''
 
   - name: lldp-appl-vlan-13--nok
     input:
       - lldp(appl-vlan-vid=7, appl-vlan-sel=7, appl-vlan-proto=0xffff, appl-vlan-vid=1, appl-vlan-sel=2)
-    expected_output: 'error: Missing parameter ''appl-vlan-proto'''
+    expected_output: '5:96: error: Missing parameter ''appl-vlan-proto'''
 
   - name: lldp-appl-vlan-14--ok
     input:

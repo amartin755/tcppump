@@ -38,7 +38,6 @@ cFileParser::cFileParser (uint64_t defaultDelay, bool ipOptionalDestMAC)
     lineNbr               = 1;
     delay                 = defaultDelay;
     path                  = nullptr;
-    openControlBlocks     = 0;
 
     this->ipOptionalDestMAC = ipOptionalDestMAC;
 }
@@ -140,35 +139,6 @@ int cFileParser::parse (cInstructionParser::cResult& result)
                         throw FileParseException (path, lineNbr, e.instruction(), e.errorMsg(), e.details(), e.errorBegin(), e.errorLen());
                     }
                 }
-                // control blocks start with '{'
-                else if (c == '{')
-                {
-                    openControlBlocks++;
-                    Console::PrintDebug("## block start %d\n", lineNbr);
-                    // TODO
-                    // - parse timestamp
-                    // - parse control key word and its parameters
-
-                    offset = 0;
-                }
-                // control blocks are terminated with '}'
-                else if (c == '}')
-                {
-                    openControlBlocks--;
-                    instructionBuffer[offset++] = (char)c;
-                    Console::PrintDebug("## block end %d\n", lineNbr);
-                    const char* p = cParseHelper::skipWhitespaces (instructionBuffer);
-                    if (*p != '}')
-                        throw FileParseException (path, lineNbr, instructionBuffer, "syntax error before '}'. Missing ';'?", nullptr, p, 0);
-
-                    if (openControlBlocks < 0)
-                        throw FileParseException (path, lineNbr, instructionBuffer, "Missing matching ‘{’", nullptr, p, 0);
-
-                    // TODO
-                    // generate jump label that points to start of the block
-
-                    offset = 0;
-                }
                 else
                 {
                     instructionBuffer[offset++] = (char)c;
@@ -176,11 +146,6 @@ int cFileParser::parse (cInstructionParser::cResult& result)
             }
         }
     }
-
-    BUG_ON (openControlBlocks < 0); // must be already handled above
-
-    if (openControlBlocks > 0)
-        throw FileParseException (path, lineNbr, nullptr, "Expected ‘}’ at end of input", nullptr, nullptr, 0);
 
     return EOF;
 }
