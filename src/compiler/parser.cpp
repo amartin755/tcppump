@@ -76,7 +76,7 @@ Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage) : m_syn
         const auto& [name, nameLen] = par.name();
         const auto& [value, valueLen] = par.value();
 
-        m_parameters.emplace_back (name, nameLen, value, valueLen, 
+        m_parameters.emplace_back (name, nameLen, value, valueLen,
             protSyntax->mandatory, protSyntax->optional, m_parameters.size ());
 
         // remember, if we have some dynamic parameters
@@ -97,11 +97,11 @@ Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage) : m_syn
             }
         }
         if (!found)
-            throw FormatException (exParUnknown, (*s)->syntax, std::strlen ((*s)->syntax)); 
+            throw FormatException (exParUnknown, (*s)->syntax, std::strlen ((*s)->syntax));
     }
 }
 
-ProtocolParameter* Protocol::findParameter (const ParameterSyntax* parameter, 
+ProtocolParameter* Protocol::findParameter (const ParameterSyntax* parameter,
     const ProtocolParameter* start, const ParameterSyntax* stop, bool optional)
 {
     BUG_ON (!parameter);
@@ -138,7 +138,7 @@ size_t Protocol::count (const ParameterSyntax& parameter) const
 
 ProtocolParameter::ProtocolParameter (const char* name, size_t nameLen, const char* value, size_t valueLen,
     ParameterSyntaxArray mandatory, ParameterSyntaxArray optional, size_t position)
-    : m_strValue (value), m_strValueLen (valueLen), m_syntax (nullptr), 
+    : m_strValue (value), m_strValueLen (valueLen), m_syntax (nullptr),
       m_isRandom (false), m_type (Type::Invalid), m_position (position)
 {
     // we rely on the lexer to not call us with empty parameter name or value
@@ -1097,7 +1097,6 @@ void Protocol::unitTest ()
         try
         {
             ProtocolParameter* parVID = nullptr;
-            int16_t val = 42;
 
             Protocol obj("eth(dmac=11:11:11:11:11:11, vid=10, prio=1, vid=20, vid=30, prio=3, ethertype=0x1234, payload=*)");
             BUG_ON (obj.count (PAR_ETH_VID) != 3);

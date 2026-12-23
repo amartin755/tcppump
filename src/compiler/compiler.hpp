@@ -47,13 +47,13 @@ private:
     void processScriptFiles (const std::vector<std::string>& input);
     void processPcapFiles (const std::vector<std::string>& input);
 
-    cPacketData data;
-    inputType type;
-    const cTimeval& defaultDelay;
-    unsigned defaultDelayScale;
-    bool ipOptionalDestMAC;
-    cFileParser fileParser;
-    double pcapScalingFactor;
+    cPacketData m_data;
+    inputType m_type;
+    const cTimeval& m_defaultDelay;
+    unsigned m_defaultDelayScale;
+    bool m_ipOptionalDestMAC;
+    cFileParser m_fileParser;
+    double m_pcapScalingFactor;
 };
 
 #endif /* COMPILER_HPP_ */

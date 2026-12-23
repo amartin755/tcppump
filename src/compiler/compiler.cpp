@@ -29,15 +29,15 @@
 
 
 cCompiler::cCompiler (inputType t, const cTimeval& delay, unsigned delayScale, bool optDestMAC, double pcapScaling)
-: type(t), defaultDelay(delay), defaultDelayScale(delayScale), ipOptionalDestMAC(optDestMAC),
-  fileParser (defaultDelay.us()/defaultDelayScale, ipOptionalDestMAC), pcapScalingFactor(pcapScaling)
+: m_type(t), m_defaultDelay(delay), m_defaultDelayScale(delayScale), m_ipOptionalDestMAC(optDestMAC),
+  m_fileParser (m_defaultDelay.us()/m_defaultDelayScale, m_ipOptionalDestMAC), m_pcapScalingFactor(pcapScaling)
 {
 }
 
 
 cPacketData& cCompiler::operator<< (const std::vector<std::string>& input)
 {
-    switch (type)
+    switch (m_type)
     {
     case PACKET:
         processPackets (input);
@@ -49,9 +49,9 @@ cPacketData& cCompiler::operator<< (const std::vector<std::string>& input)
         processPcapFiles (input);
         break;
     default:
-        BUG ("unkown input type");
+        BUG ("unkown input m_type");
     }
-    return data;
+    return m_data;
 }
 
 
@@ -74,17 +74,17 @@ void cCompiler::processPcapFiles (const std::vector<std::string>& input)
         }
 
         uint8_t* pcapdata;
-        data.hasUserTimestamps = pcapScalingFactor == 0 ? false : true;
+        m_data.hasUserTimestamps = m_pcapScalingFactor == 0 ? false : true;
 
         while ((pcapdata = pcap.read(&t, &len)) != nullptr)
         {
             cEthernetPacket* packet = new cEthernetPacket(len);
             packet->setRaw (pcapdata, len);
             cTimeval delta(t);
-            packet->setTime (delta.sub (currtime).mul(pcapScalingFactor));
+            packet->setTime (delta.sub (currtime).mul(m_pcapScalingFactor));
             currtime.set(t);
 
-            data.addPacket(packet);
+            m_data.addPacket(packet);
         }
         if (pcap.error ())
         {
@@ -105,22 +105,22 @@ void cCompiler::processPackets (const std::vector<std::string>& input)
 
     for (const auto & packet : input)
     {
-        cInstructionParser (ipOptionalDestMAC).parse (packet.c_str(), result);
+        cInstructionParser (m_ipOptionalDestMAC).parse (packet.c_str(), result);
         if (result.hasTimestamp)
         {
-            data.hasUserTimestamps = true;
+            m_data.hasUserTimestamps = true;
         }
         else
         {
-            result.timestamp  = defaultDelay.us()/defaultDelayScale;
+            result.timestamp  = m_defaultDelay.us()/m_defaultDelayScale;
             result.isAbsolute = false;
         }
-        timestamp.setUs(result.timestamp * defaultDelayScale);
+        timestamp.setUs(result.timestamp * m_defaultDelayScale);
 
         if (!result.isAbsolute)
         {
             result.packets->setTime(timestamp);
-            data.addPacket(result.packets);
+            m_data.addPacket(result.packets);
             currtime.add (timestamp);
         }
         else
@@ -131,7 +131,7 @@ void cCompiler::processPackets (const std::vector<std::string>& input)
             {
                 cTimeval delta(timestamp);
                 result.packets->setTime(delta.sub (currtime));
-                data.addPacket(result.packets);
+                m_data.addPacket(result.packets);
                 currtime.set (timestamp);
             }
         }
@@ -151,7 +151,7 @@ void cCompiler::processScriptFiles (const std::vector<std::string>& input)
     {
         Console::PrintDebug ("Open '%s'\n", file.c_str());
 
-        if (!fileParser.open (file.c_str()))
+        if (!m_fileParser.open (file.c_str()))
         {
             throw FileIOException (FileIOException::OPEN, file.c_str());
         }
@@ -159,18 +159,18 @@ void cCompiler::processScriptFiles (const std::vector<std::string>& input)
         scriptStartTime = currtime;
         auto t1 = std::chrono::high_resolution_clock::now();
 
-        while ((count = fileParser.parse (result)) >= 0)
+        while ((count = m_fileParser.parse (result)) >= 0)
         {
-            timestamp.setUs(result.timestamp * defaultDelayScale);
+            timestamp.setUs(result.timestamp * m_defaultDelayScale);
             if (result.hasTimestamp)
             {
-                data.hasUserTimestamps = true;
+                m_data.hasUserTimestamps = true;
             }
 
             if (!result.isAbsolute)
             {
                 result.packets->setTime(timestamp);
-                data.addPacket(result.packets);
+                m_data.addPacket(result.packets);
                 currtime.add (timestamp);
             }
             else
@@ -183,16 +183,16 @@ void cCompiler::processScriptFiles (const std::vector<std::string>& input)
                 {
                     cTimeval delta(timestamp);
                     result.packets->setTime(delta.sub (currtime));
-                    data.addPacket(result.packets);
+                    m_data.addPacket(result.packets);
                     currtime.set (timestamp);
                 }
             }
         }
         auto t2 = std::chrono::high_resolution_clock::now();
         auto elapsedUs = std::chrono::duration_cast<std::chrono::microseconds>(t2 - t1);
-        Console::PrintDebug ("parsed %zu packets in %.2f usec\n", data.getPacketCnt(), (double)elapsedUs.count());
+        Console::PrintDebug ("parsed %zu packets in %.2f usec\n", m_data.getPacketCnt(), (double)elapsedUs.count());
 
-        fileParser.close ();
+        m_fileParser.close ();
 
         if (count != EOF)
             throw FileIOException (FileIOException::READ, file.c_str());
