@@ -20,7 +20,12 @@
 
 name: build-and-test
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches:
+      - master
+      - devel
+  workflow_dispatch:
 
 jobs:
   linux:
