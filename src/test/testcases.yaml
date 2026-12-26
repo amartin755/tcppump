@@ -2842,7 +2842,7 @@ testcases:
     input:
       - >-
         lldp(port-desc="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-    expected_output: '16:273: error: Invalid parameter value'
+    expected_output: '17:272: error: Range of parameter violated'
 
   - name: lldp-portdesc-02--ok
     input:
@@ -2861,7 +2861,7 @@ testcases:
     input:
       - >-
         lldp(sys-name="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-    expected_output: '15:272: error: Invalid parameter value'
+    expected_output: '16:271: error: Range of parameter violated'
 
   - name: lldp-sysname-02--ok
     input:
@@ -2880,7 +2880,7 @@ testcases:
     input:
       - >-
         lldp(sys-desc="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-    expected_output: '15:272: error: Invalid parameter value'
+    expected_output: '16:271: error: Range of parameter violated'
 
   - name: lldp-sysdesc-02--ok
     input:
@@ -3122,7 +3122,7 @@ testcases:
   - name: lldp-raw-09--nok
     input:
       - 'lldp(type=0, value=*512)'
-    expected_output: '20:23: error: Invalid parameter value'
+    expected_output: '20:23: error: Range of parameter violated'
 
   - name: lldp-raw-10--ok
     input:
@@ -3181,12 +3181,12 @@ testcases:
   - name: lldp-oui-09--nok
     input:
       - 'lldp(oui=0011, oui-type=1, oui-value="")'
-    expected_output: '10:13: error: Invalid parameter value'
+    expected_output: '10:13: error: Range of parameter violated'
 
   - name: lldp-oui-10--nok
     input:
       - 'lldp(oui=00112244, oui-type=1, oui-value="")'
-    expected_output: '10:17: error: Invalid parameter value'
+    expected_output: '10:17: error: Range of parameter violated'
 
   - name: lldp-oui-11--ok
     input:
@@ -3208,7 +3208,7 @@ testcases:
   - name: lldp-oui-14--nok
     input:
       - 'lldp(oui=001122, oui-type=1, oui-value=*508)'
-    expected_output: '40:43: error: Invalid parameter value'
+    expected_output: '40:43: error: Range of parameter violated'
 
   - name: lldp-oui-15--nok
     input:
@@ -3345,7 +3345,7 @@ testcases:
   - name: lldp-vlan-name-08--nok
     input:
       - 'lldp(vlan-name-id=0x100, vlan-name=*33)'
-    expected_output: '36:38: error: Invalid parameter value'
+    expected_output: '36:38: error: Range of parameter violated'
 
   - name: lldp-vlan-name-09--nok
     input:
@@ -3386,7 +3386,7 @@ testcases:
   - name: lldp-proto-id-04--nok
     input:
       - lldp(proto-id=*256)
-    expected_output: '15:18: error: Invalid parameter value'
+    expected_output: '15:18: error: Range of parameter violated'
 
   - name: lldp-proto-id-05--ok
     input:
@@ -4847,7 +4847,7 @@ testcases:
   - name: lldp-pn-port-alias-04-nok
     input:
       - lldp(pn-alias="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-    expected_output: 'error: Invalid parameter value'
+    expected_output: '16:271: error: Range of parameter violated'
 
   - name: lldp-pn-mrp-status-01-ok
     input:
@@ -4873,24 +4873,24 @@ testcases:
 
   - name: lldp-pn-mrp-status-05-ok
     input:
-      - lldp(pn-mrp-domain-uuid="c3d687fe-789e-03a1-acdb-e5bfcbbc27b6")
+      - lldp(pn-mrp-domain-uuid=c3d687fe-789e-03a1-acdb-e5bfcbbc27b6)
     expected_output: >-
       0180c200000e8023456789ab88cc0207048023456789ab0407038023456789ab06020078fe16000ecf04c3d687fe789e03a1acdbe5bfcbbc27b600000000
 
   - name: lldp-pn-mrp-status-06-nok
     input:
-      - lldp(pn-mrp-domain-uuid="c3d687fe-789e-03a1-acdb-e5bfcbbc27b655")
+      - lldp(pn-mrp-domain-uuid=c3d687fe-789e-03a1-acdb-e5bfcbbc27b655)
     expected_output: 'error: Invalid parameter value'
 
   - name: lldp-pn-mrp-status-07-ok
     input:
-      - lldp(pn-mrp-domain-uuid="c3d687fe-789e-03a1-acdb-e5bfcbbc27b6", pn-mrp-mrrt-state=3)
+      - lldp(pn-mrp-domain-uuid=c3d687fe-789e-03a1-acdb-e5bfcbbc27b6, pn-mrp-mrrt-state=3)
     expected_output: >-
       0180c200000e8023456789ab88cc0207048023456789ab0407038023456789ab06020078fe16000ecf04c3d687fe789e03a1acdbe5bfcbbc27b600030000
 
   - name: lldp-pn-mrp-status-08-nok
     input:
-      - lldp(pn-mrp-domain-uuid="c3d687fe-789e-03a1-acdb-e5bfcbbc27b6", pn-mrp-mrrt-state=4)
+      - lldp(pn-mrp-domain-uuid=c3d687fe-789e-03a1-acdb-e5bfcbbc27b6, pn-mrp-mrrt-state=4)
     expected_output: 'error: Range of parameter violated'
 
   - name: lldp-pn-chassis-mac-01-ok
@@ -4912,13 +4912,13 @@ testcases:
 
   - name: lldp-pn-ptcp-status-02-ok
     input:
-      - lldp(pn-ptcp-master-mac=00:01:02:03:04:05, pn-ptcp-domain-uuid="12345678-9abc-def0-1234-56789abcdef0")
+      - lldp(pn-ptcp-master-mac=00:01:02:03:04:05, pn-ptcp-domain-uuid=12345678-9abc-def0-1234-56789abcdef0)
     expected_output: >-
       0180c200000e8023456789ab88cc0207048023456789ab0407038023456789ab06020078fe3a000ecf06000102030405123456789abcdef0123456789abcdef000000000000000000000000000000000000000000000000000000000000000000000
 
   - name: lldp-pn-ptcp-status-03-ok
     input:
-      - lldp(pn-ptcp-master-mac=00:01:02:03:04:05, pn-ptcp-irdata-uuid="12345678-9abc-def0-1234-56789abcdef0")
+      - lldp(pn-ptcp-master-mac=00:01:02:03:04:05, pn-ptcp-irdata-uuid=12345678-9abc-def0-1234-56789abcdef0)
     expected_output: >-
       0180c200000e8023456789ab88cc0207048023456789ab0407038023456789ab06020078fe3a000ecf0600010203040500000000000000000000000000000000123456789abcdef0123456789abcdef0000000000000000000000000000000000000
 
@@ -4992,7 +4992,7 @@ testcases:
 
   - name: lldp-pn-ptcp-status-16-ok
     input:
-      - lldp(pn-ptcp-master-mac=00:01:02:03:04:05, pn-ptcp-period-len=0x003D0900, pn-ptcp-red-orange=125000, pn-ptcp-orange=62500, pn-ptcp-green=0x7a12, pn-ptcp-domain-uuid="12345678-9abc-def0-1234-56789abcdef0", pn-ptcp-irdata-uuid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
+      - lldp(pn-ptcp-master-mac=00:01:02:03:04:05, pn-ptcp-period-len=0x003D0900, pn-ptcp-red-orange=125000, pn-ptcp-orange=62500, pn-ptcp-green=0x7a12, pn-ptcp-domain-uuid=12345678-9abc-def0-1234-56789abcdef0, pn-ptcp-irdata-uuid=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee)
     expected_output: >-
       0180c200000e8023456789ab88cc0207048023456789ab0407038023456789ab06020078fe3a000ecf06000102030405123456789abcdef0123456789abcdef0aaaaaaaabbbbccccddddeeeeeeeeeeee803d09008001e8488000f42480007a120000
 

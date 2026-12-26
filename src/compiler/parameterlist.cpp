@@ -293,7 +293,7 @@ const uint8_t* cParameter::asStream (bool allowEmbPacket, bool &isEmbedded, size
             isEmbedded = *m_value == '<';
             len = m_valLen - 2; // don't count " or <> at begin and end of string/embedded packet
             if (len > maxLen)
-                throw FormatException (exParFormat, m_value, (int)m_valLen);
+                throw FormatException (exParRange, m_value + 1, (int)len);
 
             return (uint8_t*)m_value + 1;
         }
@@ -306,7 +306,7 @@ const uint8_t* cParameter::asStream (bool allowEmbPacket, bool &isEmbedded, size
     }
 
     if (dataLen > maxLen)
-        throw FormatException (exParFormat, m_value, (int)m_valLen);
+        throw FormatException (exParRange, m_value, (int)m_valLen);
 
     len = dataLen;
 
@@ -352,7 +352,7 @@ cIPv6 cParameter::asIPv6 () const
 
 void cParameter::throwValueException (void) const
 {
-    throw FormatException (exParFormat, m_value, (int)m_valLen);
+    throw FormatException (exParRange, m_value, (int)m_valLen);
 }
 
 

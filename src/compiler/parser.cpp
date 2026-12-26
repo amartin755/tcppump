@@ -29,12 +29,44 @@
 #include "parameterlist.hpp"
 
 
-Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage) : m_syntax (nullptr), m_isDynamic (false)
+Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage)
+: m_syntax (nullptr), m_isDynamic (false),
+  m_timestamp (0), m_hasTimestamp (false), m_absoluteTimestamp (false)
 {
     const char* p = instruction;
     const char* pProtId = nullptr;
     const char* pProtIdEnd = nullptr;
     const ProtocolSyntax* protSyntax = nullptr;
+
+    // parse timestamp
+
+    // ignore whitespaces at begin of instruction
+    p = cParseHelper::skipWhitespaces(p);
+
+    // if first character is a number we assume there is a timestamp
+    if (isdigit (*p) || *p == '+')
+    {
+        char* end;
+
+        // relative timestamp?
+        m_absoluteTimestamp = *p == '+' ? false : true;
+
+        m_timestamp = ((uint64_t)strtoull (p, &end, 10));
+
+        if (p != end)
+        {
+            // timestamp must be terminated with ':'
+            p = cParseHelper::nextCharIgnoreWhitspaces (end, ':');
+            if (!p)
+                throw ParseException (instruction, "Expected ':' after timestamp", end);
+            p++;
+        }
+        else
+        {
+            throw ParseException (instruction, "Invalid timestamp", p);
+        }
+        m_hasTimestamp = true;
+    }
 
     // find beginning of protocol identifier
     p = pProtId = cParseHelper::nextKeyStart (p);
@@ -75,9 +107,40 @@ Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage) : m_syn
     {
         const auto& [name, nameLen] = par.name();
         const auto& [value, valueLen] = par.value();
-
-        m_parameters.emplace_back (name, nameLen, value, valueLen,
-            protSyntax->mandatory, protSyntax->optional, m_parameters.size ());
+#if 0
+void cInstructionParser::throwParseException (const char* msg, const char* val, size_t valLen, const char* details)
+{
+    if (details)
+        throw ParseException (m_currentInstruction, msg, details, val, (int)valLen);
+    else
+        throw ParseException (m_currentInstruction, msg, val, (int)valLen);
+}
+#endif
+        try
+        {
+            m_parameters.emplace_back (name, nameLen, value, valueLen,
+                protSyntax->mandatory, protSyntax->optional, m_parameters.size ());
+        }
+        catch (FormatException& e)
+        {
+            switch (e.what ())
+            {
+            case exParUnknown:
+                throw ParseException (instruction, "Missing parameter", e.value (), p, std::strlen (p));
+                break;
+            case exParRange:
+                throw ParseException (instruction, "Range of parameter violated", e.value (), e.valueLength ());
+                break;
+            case exParFormat:
+                throw ParseException (instruction, "Invalid parameter value", e.value (), e.valueLength ());
+                break;
+            case exParUnused:
+                throw ParseException (instruction, e.why (), e.value (), e.valueLength ());
+                break;
+            default:
+                BUG ("BUG: unexpected compile exception");
+            }
+        }
 
         // remember, if we have some dynamic parameters
         if (m_parameters.back().isRandom())
@@ -97,7 +160,7 @@ Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage) : m_syn
             }
         }
         if (!found)
-            throw FormatException (exParUnknown, (*s)->syntax, std::strlen ((*s)->syntax));
+            throw ParseException (instruction, "Missing parameter", (*s)->syntax, p, std::strlen (p));
     }
 }
 
@@ -380,11 +443,11 @@ ProtocolParameter::ProtocolParameter (const char* name, size_t nameLen, const ch
     if (m_type == Type::Invalid && m_syntax->type & Type::Nested)
     {
         typeCnt--;
-        if (*m_strValue != '<')
-            throw FormatException (exParFormat, m_strValue, (int)m_strValueLen);
-
-        m_value.pNested = new Protocol (m_strValue, true);         //TODO
-        m_type = Type::Nested;
+        if (*m_strValue == '<')
+        {
+            m_value.pNested = new Protocol (m_strValue, true);         //TODO
+            m_type = Type::Nested;
+        }
     }
     if (m_type == Type::Invalid && m_syntax->type & Type::Bytestream)
     {

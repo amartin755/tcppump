@@ -48,9 +48,7 @@ public:
     virtual cIPv6  asIPv6  () const;
     virtual cUUID  asUUID  ()
     {
-        size_t len;
-        const uint8_t* pUuid = asStream (len, cUUID::stringSize());
-        std::string uuidAsString ((const char*)pUuid, len);
+        std::string uuidAsString (m_value, m_valLen);
         try
         {
             return cUUID::fromString(uuidAsString);

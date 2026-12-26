@@ -472,11 +472,11 @@ inline constexpr ParameterSyntax PAR_ARP_OP = {
     __LINE__
 };
 inline constexpr ParameterSyntaxArray PAR_ARP_MANDATORY = {
-    &PAR_ARP_OP,
     &PAR_IP4_DIP,
     nullptr
 };
 inline constexpr ParameterSyntaxArray PAR_ARP_OPTIONAL = {
+    &PAR_ARP_OP,
     &PAR_ETH_SMAC,
     &PAR_ETH_DMAC,
     &PAR_IP4_SIP,
@@ -576,7 +576,7 @@ inline constexpr ParameterSyntaxArray PAR_VRRP_MANDATORY = {
 };
 inline constexpr ParameterSyntaxArray PAR_VRRP_OPTIONAL = {
     &PAR_ETH_SMAC,
-    &PAR_IP4_SIP,
+    PAR_IP4_OPT,
     &PAR_VRRP_VRPRIO,
     &PAR_VRRP_TYPE,
     &PAR_VRRP_AINT2,
@@ -598,7 +598,7 @@ inline constexpr ParameterSyntaxArray PAR_VRRP3_MANDATORY = {
 };
 inline constexpr ParameterSyntaxArray PAR_VRRP3_OPTIONAL = {
     &PAR_ETH_SMAC,
-    &PAR_IP4_SIP,
+    PAR_IP4_OPT,
     &PAR_VRRP_VRPRIO,
     &PAR_VRRP_TYPE,
     &PAR_VRRP_AINT3,
@@ -908,13 +908,13 @@ inline constexpr ParameterSyntax PAR_IGMP_TYPE = {
     __LINE__
 };
 inline constexpr ParameterSyntaxArray PAR_IGMP_MANDATORY = {
-    &PAR_ETH_DMAC,
     PAR_IP4,
     &PAR_IGMP_GROUP,
     &PAR_IGMP_TYPE,
     nullptr
 };
 inline constexpr ParameterSyntaxArray PAR_IGMP_OPTIONAL = {
+    &PAR_ETH_DMAC,
     &PAR_IGMP_TIME,
     &PAR_ETH_SMAC,
     PAR_IP4_OPT,
@@ -2474,6 +2474,9 @@ inline constexpr ParameterSyntaxArray PAR_LLDP_OPTIONAL = {
     &PAR_LLDP_SYSCAP_PHONE,
     &PAR_LLDP_SYSCAP_DOCSIS,
     &PAR_LLDP_SYSCAP_STATION,
+    &PAR_LLDP_SYSCAP_CVLAN,
+    &PAR_LLDP_SYSCAP_SVLAN,
+    &PAR_LLDP_SYSCAP_2P_RELAY,
     &PAR_LLDP_SYSCAP_OTHER_EN,
     &PAR_LLDP_SYSCAP_REPEATER_EN,
     &PAR_LLDP_SYSCAP_BRIDGE_EN,
@@ -2482,6 +2485,9 @@ inline constexpr ParameterSyntaxArray PAR_LLDP_OPTIONAL = {
     &PAR_LLDP_SYSCAP_PHONE_EN,
     &PAR_LLDP_SYSCAP_DOCSIS_EN,
     &PAR_LLDP_SYSCAP_STATION_EN,
+    &PAR_LLDP_SYSCAP_CVLAN_EN,
+    &PAR_LLDP_SYSCAP_SVLAN_EN,
+    &PAR_LLDP_SYSCAP_2P_RELAY_EN,
     &PAR_LLDP_MGT_ADDR,
     &PAR_LLDP_MGT_ADDR_T,
     &PAR_LLDP_IF_NUMBER,

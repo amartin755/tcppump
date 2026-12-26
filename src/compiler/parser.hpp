@@ -74,7 +74,7 @@ inline constexpr bool dependent_false_v = false;
 
 template<typename T>
 inline constexpr bool is_value_type_v =
-    std::is_integral_v<T>      || 
+    std::is_integral_v<T>      ||
     std::is_same_v<T, double>;
 
 class ProtocolParameter
@@ -200,8 +200,8 @@ private:
         }
 
         return getRawValue <T> ();
-    }    
-    
+    }
+
     template<typename T>
     void set (get_set_t<T> value)
     {
@@ -274,12 +274,12 @@ private:
         uint32_t nextLen = minLen == maxLen ? maxLen : cRandom::rand<uint32_t> (minLen, maxLen);
 
         // fill the array with random values
-        // TODO this could be improved. 
+        // TODO this could be improved.
         //      resize() unnecessarily copies and initializes the vector, but we will overwrite all values anyway.
         auto& val = this->getRawValue <std::vector<uint8_t>> ();
         val.resize (nextLen);
         cRandom::rand (
-            reinterpret_cast<void*>(val.data()), 
+            reinterpret_cast<void*>(val.data()),
             static_cast<size_t> (nextLen));
     }
 
@@ -397,7 +397,7 @@ private:
     }
 
     // FIXME we must get rid of this and work with a copy, because it could point to a no longer valid address
-    //       after leaving the constructor. 
+    //       after leaving the constructor.
     const char* m_strValue;
     size_t      m_strValueLen;
 
@@ -465,13 +465,13 @@ public:
 
     /**
      * Finds the first parameter with the given syntax within a range.
-     * 
+     *
      * Note: The start parameter is exclusive. Means, the search will begin
      * with the parameter that follows the start parameter.The stop parameter
      * is inclusive.
      * If the start parameter is nullptr, the search will begin with the first parameter.
      * If the stop parameter is nullptr, the search will continue until the end of the parameters.
-     * 
+     *
      * @param parameter the parameter syntax to search for
      * @param start the starting parameter (exclusive)
      * @param stop the stopping parameter (inclusive)
@@ -544,7 +544,7 @@ public:
     size_t count (const ParameterSyntax& parameter) const;
 
 private:
-    ProtocolParameter* findParameter (const ParameterSyntax* parameter, 
+    ProtocolParameter* findParameter (const ParameterSyntax* parameter,
         const ProtocolParameter* start, const ParameterSyntax* stop, bool optional);
 
 
@@ -552,6 +552,9 @@ private:
     struct ProtocolSyntax *m_syntax;
     std::vector<ProtocolParameter> m_parameters;
     bool m_isDynamic;
+    uint64_t m_timestamp;
+    bool m_hasTimestamp;
+    bool m_absoluteTimestamp;
 
 #ifdef WITH_UNITTESTS
 public:

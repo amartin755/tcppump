@@ -26,6 +26,7 @@
 #include "formatexception.hpp"
 #include "fileioexception.hpp"
 #include "pcapfileio.hpp"
+#include "parser.hpp"
 
 
 cCompiler::cCompiler (inputType t, const cTimeval& delay, unsigned delayScale, bool optDestMAC, double pcapScaling)
@@ -102,7 +103,13 @@ void cCompiler::processPackets (const std::vector<std::string>& input)
     cTimeval timestamp, currtime;
 
     Console::PrintDebug ("Parsing %d packets ...\n", (int)input.size());
-
+#if 1
+    std::list<Protocol> parsedInstructions;
+    for (const auto & packet : input)
+    {
+        parsedInstructions.emplace_back (packet.c_str());
+    }
+#endif
     for (const auto & packet : input)
     {
         cInstructionParser (m_ipOptionalDestMAC).parse (packet.c_str(), result);

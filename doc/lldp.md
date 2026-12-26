@@ -290,7 +290,7 @@ Note: The TLV is only created if `mgt-addr` is provided. The value of `mgt-addr-
     - Optional: yes — Default: 1
 
 - Name: `mgt-oui`
-    - Meaning: Organizationally Unique Identifier 
+    - Meaning: Organizationally Unique Identifier
     - Type: Bytestream
     - Range: 3 bytes
     - Optional: yes — Default: empty
@@ -622,7 +622,7 @@ appl-prio       : INT   [1..n]
 appl-prio-sel   : INT   [1..n]
 appl-prio-proto : INT16 [1..n]
 ```
-Note: The TLV is only created if all parameters are provided. Multiple tuples of `appl-prio`, `appl-prio-sel` and `appl-prio-proto` may be specified by repeating the parameter group. 
+Note: The TLV is only created if all parameters are provided. Multiple tuples of `appl-prio`, `appl-prio-sel` and `appl-prio-proto` may be specified by repeating the parameter group.
 
 - Name: `appl-prio`
     - Meaning: Priority
@@ -751,7 +751,7 @@ appl-vlan-vid   : INT
 appl-vlan-sel   : INT
 appl-vlan-proto : INT16
 ```
-Note: The TLV is only created if all parameters are provided. Multiple tuples of `appl-vlan-vid`, `appl-vlan-sel` and `appl-vlan-proto` may be specified by repeating the parameter group. 
+Note: The TLV is only created if all parameters are provided. Multiple tuples of `appl-vlan-vid`, `appl-vlan-sel` and `appl-vlan-proto` may be specified by repeating the parameter group.
 
 - Name: `appl-vlan-vid`
     - Meaning: VLAN ID
@@ -1084,10 +1084,10 @@ Note: The TLV is only created if `pn-alias` is provided.
 ### LLDP_PNIO_MRPPORTSTATUS TLV (`PN-MRP-PSTAT-TLV`)
 ```
 pn-mrp-domain      : BYTESTREAM
-pn-mrp-domain-uuid : BYTESTREAM
+pn-mrp-domain-uuid : UUID
 pn-mrp-mrrt-state  : INT        [optional]
 ```
-Note: The TLV is only created if either `pn-mrp-domain` or `pn-mrp-domain-uuid` is provided. Both parameters exclude each other. If `pn-mrp-domain` is provided, `pn-mrp-domain-uuid` is calculated automatically. If `pn-mrp-domain` is an empty string, `pn-mrp-domain-uuid` will be set to the default uuid `FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF`. 
+Note: The TLV is only created if either `pn-mrp-domain` or `pn-mrp-domain-uuid` is provided. Both parameters exclude each other. If `pn-mrp-domain` is provided, `pn-mrp-domain-uuid` is calculated automatically. If `pn-mrp-domain` is an empty string, `pn-mrp-domain-uuid` will be set to the default uuid `FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF`.
 
 - Name: `pn-mrp-domain`
     - Meaning: MRP domain name
@@ -1096,7 +1096,7 @@ Note: The TLV is only created if either `pn-mrp-domain` or `pn-mrp-domain-uuid` 
 - Name: `pn-mrp-domain-uuid`
     - Meaning: MRP domain uuid
     - Type: UUID as String
-    - Example: `pn-mrp-domain-uuid="c3d687fe-789e-03a1-acdb-e5bfcbbc27b6"`
+    - Example: `pn-mrp-domain-uuid=c3d687fe-789e-03a1-acdb-e5bfcbbc27b6`
 
 - Name: `pn-mrp-mrrt-state`
     - Meaning: MRRT port status (0 = OFF, 1 = CONFIGURED, 2 = UP)
@@ -1139,12 +1139,12 @@ lldp(pn-chassis-mac=00:01:02:03:04:05)
 ### LLDP_PNIO_PTCPSTATUS TLV (`PN-PTCP-STAT-TLV`)
 ```
 pn-ptcp-master-mac  : MAC
-pn-ptcp-domain-uuid : BYTESTREAM [optional]
-pn-ptcp-irdata-uuid : BYTESTREAM [optional]
-pn-ptcp-period-len  : INT        [optional]
-pn-ptcp-red-orange  : INT        [optional]
-pn-ptcp-orange      : INT        [optional]
-pn-ptcp-green       : INT        [optional]
+pn-ptcp-domain-uuid : UUID [optional]
+pn-ptcp-irdata-uuid : UUID [optional]
+pn-ptcp-period-len  : INT  [optional]
+pn-ptcp-red-orange  : INT  [optional]
+pn-ptcp-orange      : INT  [optional]
+pn-ptcp-green       : INT  [optional]
 ```
 Note: The TLV is only created if `pn-ptcp-master-mac` is provided.
 
@@ -1155,14 +1155,14 @@ Note: The TLV is only created if `pn-ptcp-master-mac` is provided.
 - Name: `pn-ptcp-domain-uuid`
     - Meaning: PTCP domain UUID
     - Type: UUID as String
-    - Example: `pn-ptcp-domain-uuid="c3d687fe-789e-03a1-acdb-e5bfcbbc27b6"`
-    - Optional: yes — Default: `"00000000-0000-0000-0000-000000000000"`
+    - Example: `pn-ptcp-domain-uuid=c3d687fe-789e-03a1-acdb-e5bfcbbc27b6`
+    - Optional: yes — Default: `00000000-0000-0000-0000-000000000000`
 
 - Name: `pn-ptcp-irdata-uuid`
     - Meaning: IRDATA UUID
     - Type: UUID as String
-    - Example: `pn-ptcp-irdata-uuid="c3d687fe-789e-03a1-acdb-e5bfcbbc27b6"`
-    - Optional: yes — Default: `"00000000-0000-0000-0000-000000000000"`
+    - Example: `pn-ptcp-irdata-uuid=c3d687fe-789e-03a1-acdb-e5bfcbbc27b6`
+    - Optional: yes — Default: `00000000-0000-0000-0000-000000000000`
 
 - Name: `pn-ptcp-period-len`
     - Meaning: Length of period (nanoseconds)
@@ -1267,7 +1267,7 @@ oui-value : BYTESTREAM
 Note: The TLV is only created if all parameters are provided and `oui` must be the first paramater. Multiple TLVs may be specified by repeating the parameter group.
 
 - Name: `oui`
-    - Meaning: Organizationally Unique Identifier 
+    - Meaning: Organizationally Unique Identifier
     - Type: Bytestream
     - Range: 3 bytes
     - Optional: yes — Default: empty
@@ -1325,14 +1325,14 @@ Supported TLVs
 | EEE                          | *Clause 79.3.5*     |
 | EEE Fast Wake                | *Clause 79.3.6*     |
 |                              | IEC 61158-6-10      | Not supported: LLDP_PNIO_NMEDomainUUID, LLDP_PNIO_NMEManagementAddr, LLDP_PNIO_NMENameUUID, LLDP_PNIO_NMEParameterUUID, LLDP_PNIO_1ASWorkingClock, LLDP_PNIO_1ASGlobalTime  |
-| LLDP_PNIO_DELAY              | *4.11.2.2*          |  | 
-| LLDP_PNIO_PORTSTATUS         | *4.11.2.2*          |  | 
-| LLDP_PNIO_ALIAS              | *4.11.2.2*          |  | 
-| LLDP_PNIO_MRPPORTSTATUS      | *4.11.2.2*          |  | 
-| LLDP_PNIO_CHASSIS_MAC        | *4.11.2.2*          |  | 
-| LLDP_PNIO_PTCPSTATUS         | *4.11.2.2*          |  | 
-| LLDP_PNIO_MAUTypeExtension   | *4.11.2.2*          |  | 
-| LLDP_PNIO_MRPICPORT_STATUS   | *4.11.2.2*          |  | 
+| LLDP_PNIO_DELAY              | *4.11.2.2*          |  |
+| LLDP_PNIO_PORTSTATUS         | *4.11.2.2*          |  |
+| LLDP_PNIO_ALIAS              | *4.11.2.2*          |  |
+| LLDP_PNIO_MRPPORTSTATUS      | *4.11.2.2*          |  |
+| LLDP_PNIO_CHASSIS_MAC        | *4.11.2.2*          |  |
+| LLDP_PNIO_PTCPSTATUS         | *4.11.2.2*          |  |
+| LLDP_PNIO_MAUTypeExtension   | *4.11.2.2*          |  |
+| LLDP_PNIO_MRPICPORT_STATUS   | *4.11.2.2*          |  |
 
 ## Examples
 Minimal stardard conforming packet with default values for Chassis ID, Port ID and Time To Live
