@@ -113,7 +113,7 @@ set_tests_properties("eth-22--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455
 
 add_test(NAME "eth-23--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=11:22:33:44:55:66, dsap=0, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("eth-23--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("eth-23--nok" PROPERTIES WILL_FAIL TRUE)
+set_tests_properties("eth-23--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:79: error: Missing parameter 'ssap'")
 
 add_test(NAME "eth-24--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=11:22:33:44:55:66, dsap=0, ssap=0xff, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("eth-24--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -157,7 +157,7 @@ set_tests_properties("eth-33--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455
 
 add_test(NAME "eth-34--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=11:22:33:44:55:66, oui=0, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("eth-34--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("eth-34--nok" PROPERTIES WILL_FAIL TRUE)
+set_tests_properties("eth-34--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:78: error: Missing parameter 'protocol'")
 
 add_test(NAME "eth-35--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=11:22:33:44:55:66, oui=0, protocol=0, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("eth-35--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -185,7 +185,7 @@ set_tests_properties("eth-40--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455
 
 add_test(NAME "eth-41--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=11:22:33:44:55:66, ethertype=0x9000, dsap=255, ssap=0, control=0xffff, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("eth-41--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("eth-41--nok" PROPERTIES WILL_FAIL TRUE)
+set_tests_properties("eth-41--nok" PROPERTIES PASS_REGULAR_EXPRESSION "29:37: error: Unexpected parameter")
 
 add_test(NAME "eth-42-nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "eth(dmac=*, payload=*)" "eth(dmac=333)")
 set_tests_properties("eth-42-nok" PROPERTIES FIXTURES_REQUIRED setup)

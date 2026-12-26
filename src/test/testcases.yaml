@@ -214,7 +214,8 @@ testcases:
       - >-
         eth(dmac=11:22:33:44:55:66, dsap=0, payload =
         0123456789abcdef0123456789abcdef)
-    will_fail: true
+    expected_output: '4:79: error: Missing parameter ''ssap'''
+
 
   - name: eth-24--ok
     input:
@@ -291,7 +292,7 @@ testcases:
       - >-
         eth(dmac=11:22:33:44:55:66, oui=0, payload =
         0123456789abcdef0123456789abcdef)
-    will_fail: true
+    expected_output: '4:78: error: Missing parameter ''protocol'''
 
   - name: eth-35--ok
     input:
@@ -345,7 +346,7 @@ testcases:
       - >-
         eth(dmac=11:22:33:44:55:66, ethertype=0x9000, dsap=255, ssap=0,
         control=0xffff, payload = 0123456789abcdef0123456789abcdef)
-    will_fail: true
+    expected_output: '29:37: error: Unexpected parameter'
 
   - name: eth-42-nok
     input:

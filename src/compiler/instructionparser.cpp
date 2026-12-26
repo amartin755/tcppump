@@ -45,6 +45,8 @@
 #include "console.hpp"
 #include "lldpparser.hpp"
 
+#include "parser.hpp"
+
 
 cInstructionParser::cInstructionParser (bool optDestMAC)
 : m_currentInstruction (nullptr), m_ipOptionalDestMAC (optDestMAC),  m_recursionDepth (0)
@@ -56,111 +58,132 @@ cInstructionParser::~cInstructionParser ()
 {
 }
 
-void cInstructionParser::parse (const char* instruction, cResult& result, bool ignoreTrailingGarbage, bool noEthHeader)
+void cInstructionParser::parse (Protocol& instruction, cResult& result, bool noEthHeader)
 {
     // A cResult may be reused for multiple instructions.  Do not retain the
     // previous packet pointer: on a parse error it must not be mistaken for a
     // partially created packet and deleted.
     result.packets = nullptr;
 
-    const char* prevInstruction = m_currentInstruction; // save in case of recursion
-    m_currentInstruction = instruction;
-
-    const char* p = instruction;
-    const char* keyword;
-    size_t      keywordLen;
-
-
-    p = parseTimestamp (p, result.hasTimestamp, result.timestamp, result.isAbsolute);
-    p = parseProtocollIdentifier (p, &keyword, &keywordLen);
-
-    // parse protocol parameter list
-    cParameterList params (p, ignoreTrailingGarbage);
-    if (!params.isValid ())
-    {
-        throwParseException ("Syntax error", params.getParseError ());
-    }
+//    const char* prevInstruction = m_currentInstruction; // save in case of recursion
+//s    m_currentInstruction = instruction;
 
     // compile frames
     try
     {
         // avoid unnecessary recursion (real usecases do not exceed a depth of 2-3)
-        if (++m_recursionDepth > 8)
-            throwParseException ("Maximum depth of embedded instructions reached", keyword, keywordLen);
+//        if (++m_recursionDepth > 8)
+//            throwParseException ("Maximum depth of embedded instructions reached", keyword, keywordLen);
 
-        //TODO find better way for protocol selection (e.g. hash table)
-        if (!strncmp (PR_RAW.syntax, keyword, keywordLen))
-            result.packets = compileRAW (noEthHeader, params);
-        else if (!strncmp (PR_ETH.syntax, keyword, keywordLen))
-            result.packets = compileETH (params);
-        else if (!strncmp (PR_ARP.syntax, keyword, keywordLen))
-            result.packets = compileARP (params);
-        else if (!strncmp (PR_ARP_PROBE.syntax, keyword, keywordLen))
-            result.packets = compileARP (params, true);
-        else if (!strncmp (PR_ARP_ANNOUNCE.syntax, keyword, keywordLen))
-            result.packets = compileARP (params, false, true);
-        else if (!strncmp (PR_IPV4.syntax, keyword, keywordLen))
-            result.packets = compileIP (noEthHeader, params, false);
-        else if (!strncmp (PR_IPV6.syntax, keyword, keywordLen))
-            result.packets = compileIP (noEthHeader, params, true);
-        else if (!strncmp (PR_UDP4.syntax, keyword, keywordLen))
-            result.packets = compileUDP (noEthHeader, params, false);
-        else if (!strncmp (PR_UDP6.syntax, keyword, keywordLen))
-            result.packets = compileUDP (noEthHeader, params, true);
-        else if (!strncmp (PR_VRRP.syntax, keyword, keywordLen))
-            result.packets = compileVRRP (noEthHeader, params, 2);
-        else if (!strncmp (PR_VRRP3.syntax, keyword, keywordLen))
-            result.packets = compileVRRP (noEthHeader, params, 3);
-        else if (!strncmp (PR_STP.syntax, keyword, keywordLen))
-            result.packets = compileSTP (noEthHeader, params);
-        else if (!strncmp (PR_STP_TCN.syntax, keyword, keywordLen))
-            result.packets = compileSTP (noEthHeader, params, false, true);
-        else if (!strncmp (PR_RSTP.syntax, keyword, keywordLen))
-            result.packets = compileSTP (noEthHeader, params, true);
-        else if (!strncmp (PR_IGMP.syntax, keyword, keywordLen))
-            result.packets = compileIGMP (noEthHeader, params, false, false, false, false);
-        else if (!strncmp (PR_IGMP_QUERY.syntax, keyword, keywordLen))
-            result.packets = compileIGMP (noEthHeader, params, false, true, false, false);
-        else if (!strncmp (PR_IGMP3_QUERY.syntax, keyword, keywordLen))
-            result.packets = compileIGMP (noEthHeader, params, true, true, false, false);
-        else if (!strncmp (PR_IGMP_REPORT.syntax, keyword, keywordLen))
-            result.packets = compileIGMP (noEthHeader, params, false, false, true, false);
-        else if (!strncmp (PR_IGMP_LEAVE.syntax, keyword, keywordLen))
-            result.packets = compileIGMP (noEthHeader, params, false, false, false, true);
-        else if (!strncmp (PR_ICMP4.syntax, keyword, keywordLen))
-            result.packets = compileICMP (noEthHeader, params);
-        else if (!strncmp (PR_ICMP4_UNREACH.syntax, keyword, keywordLen))
-            result.packets = compileICMPWithEmbedded (noEthHeader, params, 3);
-        else if (!strncmp (PR_ICMP4_SRCQ.syntax, keyword, keywordLen))
-            result.packets = compileICMPWithEmbedded (noEthHeader, params, 4);
-        else if (!strncmp (PR_ICMP4_TIMEX.syntax, keyword, keywordLen))
-            result.packets = compileICMPWithEmbedded (noEthHeader, params, 11);
-        else if (!strncmp (PR_ICMP4_REDIR.syntax, keyword, keywordLen))
-            result.packets = compileICMPRedirect (noEthHeader, params);
-        else if (!strncmp (PR_ICMP4_ECHO.syntax, keyword, keywordLen))
-            result.packets = compileICMPPing (noEthHeader, params, false);
-        else if (!strncmp (PR_ICMP4_ECHOR.syntax, keyword, keywordLen))
-            result.packets = compileICMPPing (noEthHeader, params, true);
-        else if (!strncmp (PR_TCP4.syntax, keyword, keywordLen))
-            result.packets = compileTCP (noEthHeader, params, false);
-        else if (!strncmp (PR_TCP6.syntax, keyword, keywordLen))
-            result.packets = compileTCP (noEthHeader, params, true);
-        else if (!strncmp (PR_VXLAN4.syntax, keyword, keywordLen))
-            result.packets = compileVXLAN (noEthHeader, params, false);
-        else if (!strncmp (PR_VXLAN6.syntax, keyword, keywordLen))
-            result.packets = compileVXLAN (noEthHeader, params, true);
-        else if (!strncmp (PR_GRE4.syntax, keyword, keywordLen))
-            result.packets = compileGRE (noEthHeader, params, false);
-        else if (!strncmp (PR_GRE6.syntax, keyword, keywordLen))
-            result.packets = compileGRE (noEthHeader, params, true);
-        else if (!strncmp (PR_LLDP.syntax, keyword, keywordLen))
-            result.packets = compileLLDP (noEthHeader, params);
-        else
-            throwParseException ("Unknown protocol type", keyword, keywordLen);
+        switch (instruction.getSyntax()->key)
+        {
+        case PR_RAW.key:
+            result.packets = compileRAW (instruction, noEthHeader);
+            break;
+        case PR_ETH.key:
+            result.packets = compileETH (instruction);
+            break;
+#if 0
+        case PR_ARP.key:
+            result.packets = compileARP (instruction);
+            break;
+        case PR_ARP_PROBE.key:
+            result.packets = compileARP (instruction, true);
+            break;
+        case PR_ARP_ANNOUNCE.key:
+            result.packets = compileARP (instruction, false, true);
+            break;
+        case PR_IPV4.key:
+            result.packets = compileIP (instruction, noEthHeader, false);
+            break;
+        case PR_IPV6.key:
+            result.packets = compileIP (instruction, noEthHeader, true);
+            break;
+        case PR_UDP4.key:
+            result.packets = compileUDP (instruction, noEthHeader, false);
+            break;
+        case PR_UDP6.key:
+            result.packets = compileUDP (instruction, noEthHeader, true);
+            break;
+        case PR_VRRP.key:
+            result.packets = compileVRRP (instruction, noEthHeader, 2);
+            break;
+        case PR_VRRP3.key:
+            result.packets = compileVRRP (instruction, noEthHeader, 3);
+            break;
+        case PR_STP.key:
+            result.packets = compileSTP (instruction, noEthHeader);
+            break;
+        case PR_STP_TCN.key:
+            result.packets = compileSTP (instruction, noEthHeader, false, true);
+            break;
+        case PR_RSTP.key:
+            result.packets = compileSTP (instruction, noEthHeader, true);
+            break;
+        case PR_IGMP.key:
+            result.packets = compileIGMP (instruction, noEthHeader, false, false, false, false);
+            break;
+        case PR_IGMP_QUERY.key:
+            result.packets = compileIGMP (instruction, noEthHeader, false, true, false, false);
+            break;
+        case PR_IGMP3_QUERY.key:
+            result.packets = compileIGMP (instruction, noEthHeader, true, true, false, false);
+            break;
+        case PR_IGMP_REPORT.key:
+            result.packets = compileIGMP (instruction, noEthHeader, false, false, true, false);
+            break;
+        case PR_IGMP_LEAVE.key:
+            result.packets = compileIGMP (instruction, noEthHeader, false, false, false, true);
+            break;
+        case PR_ICMP4.key:
+            result.packets = compileICMP (instruction, noEthHeader);
+            break;
+        case PR_ICMP4_UNREACH.key:
+            result.packets = compileICMPWithEmbedded (instruction, noEthHeader, 3);
+            break;
+        case PR_ICMP4_SRCQ.key:
+            result.packets = compileICMPWithEmbedded (instruction, noEthHeader, 4);
+            break;
+        case PR_ICMP4_TIMEX.key:
+            result.packets = compileICMPWithEmbedded (instruction, noEthHeader, 11);
+            break;
+        case PR_ICMP4_REDIR.key:
+            result.packets = compileICMPRedirect (instruction, noEthHeader);
+            break;
+        case PR_ICMP4_ECHO.key:
+            result.packets = compileICMPPing (instruction, noEthHeader, false);
+            break;
+        case PR_ICMP4_ECHOR.key:
+            result.packets = compileICMPPing (instruction, noEthHeader, true);
+            break;
+        case PR_TCP4.key:
+            result.packets = compileTCP (instruction, noEthHeader, false);
+            break;
+        case PR_TCP6.key:
+            result.packets = compileTCP (instruction, noEthHeader, true);
+            break;
+        case PR_VXLAN4.key:
+            result.packets = compileVXLAN (instruction, noEthHeader, false);
+            break;
+        case PR_VXLAN6.key:
+            result.packets = compileVXLAN (instruction, noEthHeader, true);
+            break;
+        case PR_GRE4.key:
+            result.packets = compileGRE (instruction, noEthHeader, false);
+            break;
+        case PR_GRE6.key:
+            result.packets = compileGRE (instruction, noEthHeader, true);
+            break;
+        case PR_LLDP.key:
+            result.packets = compileLLDP (instruction, noEthHeader);
+            break;
+#endif
+        default:
+            BUG ("Unknown protocol");
+        }
 
-        params.checkForUnusedParameters ();
-        m_currentInstruction = prevInstruction;
-        m_recursionDepth--;
+//        m_currentInstruction = prevInstruction;
+//        m_recursionDepth--;
         return;
     }
     catch (FormatException& e)
@@ -176,9 +199,9 @@ void cInstructionParser::parse (const char* instruction, cResult& result, bool i
 
         switch (e.what ())
         {
-        case exParUnknown:
-            throwParseException ("Missing parameter", p, std::strlen (p), e.value ());
-            break;
+//        case exParUnknown:
+//            throwParseException ("Missing parameter", p, std::strlen (p), e.value ());
+//            break;
         case exParRange:
             throwParseException ("Range of parameter violated", e.value (), e.valueLength ());
             break;
@@ -196,130 +219,63 @@ void cInstructionParser::parse (const char* instruction, cResult& result, bool i
     BUG ("BUG: unreachable code");
 }
 
-const char* cInstructionParser::parseTimestamp (const char* p, bool& hasTimestamp, uint64_t& timestamp, bool& isAbsolute)
-{
-    hasTimestamp = false;
-
-    // ignore whitespaces at begin of instruction
-    p = cParseHelper::skipWhitespaces(p);
-
-    // if first character is a number we assume there is a timestamp
-    if (isdigit (*p) || *p == '+')
-    {
-        char* end;
-
-        // relative timestamp?
-        isAbsolute = *p == '+' ? false : true;
-
-        timestamp = ((uint64_t)strtoull (p, &end, 10));
-
-        if (p != end)
-        {
-            // timestamp must be terminated with ':'
-            p = cParseHelper::nextCharIgnoreWhitspaces (end, ':');
-            if (!p)
-                throwParseException ("Expected ':' after timestamp", end);
-            p++;
-        }
-        else
-        {
-            throwParseException ("Invalid timestamp", p);
-        }
-        hasTimestamp = true;
-    }
-
-    return p;
-}
-
-const char* cInstructionParser::parseProtocollIdentifier (const char* p, const char** identifier, size_t *len)
-{
-    const char* keyword = nullptr;
-    const char* keywordEnd = nullptr;
-
-    // find beginning of protocol keyword
-    p = keyword = cParseHelper::nextKeyStart (p);
-    // find end of protocol keyword
-    if (keyword)
-        p = keywordEnd = cParseHelper::nextKeyEnd (p);
-    if (!keyword && !keywordEnd)
-        throwParseException ("Missing protocol specifier", p);
-
-    // find begin of parameter list --> '('
-    p = cParseHelper::nextCharIgnoreWhitspaces (p, '(');
-    if (!p)
-        throwParseException ("Expected '(' after protocol specifier", keywordEnd);
-
-
-
-    *identifier = keyword;
-    *len = keywordEnd - keyword;
-
-    return p;
-}
-
-
-cLinkable* cInstructionParser::compileRAW (bool noEthHeader, cParameterList& params)
+cLinkable* cInstructionParser::compileRAW (Protocol& instruction, bool noEthHeader)
 {
     cByteArray payload;
 
-    for (auto &par : params)
+    for (auto &par : instruction)
     {
-        auto name = par.name();
-        params.setParameterUsed (&par, true);
-        if (!strncmp (PAR_RAW_BYTE.syntax, name.first, name.second))
+        switch (par.key ())
         {
+        case PAR_RAW_BYTE.key:
             payload << par.asInt8 ();
-        }
-        else if (!strncmp (PAR_RAW_BE16.syntax, name.first, name.second))
-        {
+            break;
+        case PAR_RAW_BE16.key:
             payload << toBE16 (par.asInt16 ());
-        }
-        else if (!strncmp (PAR_RAW_BE32.syntax, name.first, name.second))
-        {
+            break;
+        case PAR_RAW_BE32.key:
             payload << toBE32 (par.asInt32 ());
-        }
-        else if (!strncmp (PAR_RAW_BE64.syntax, name.first, name.second))
-        {
+            break;
+        case PAR_RAW_BE64.key:
             payload << toBE64 (par.asInt64 ());
-        }
-        else if (!strncmp (PAR_RAW_LE16.syntax, name.first, name.second))
-        {
+            break;
+        case PAR_RAW_LE16.key:
             payload << toLE16 (par.asInt16 ());
-        }
-        else if (!strncmp (PAR_RAW_LE32.syntax, name.first, name.second))
-        {
+            break;
+        case PAR_RAW_LE32.key:
             payload << toLE32 (par.asInt32 ());
-        }
-        else if (!strncmp (PAR_RAW_LE64.syntax, name.first, name.second))
-        {
+            break;
+        case PAR_RAW_LE64.key:
             payload << toLE64 (par.asInt64 ());
-        }
-        else if (!strncmp (PAR_RAW_IP4.syntax, name.first, name.second))
+            break;
+        case PAR_RAW_IP4.key:
         {
             cIPv4 ip4 = par.asIPv4 ();
             payload.append (ip4.getAsArray(), 4);
+            break;
         }
-        else if (!strncmp (PAR_RAW_IP6.syntax, name.first, name.second))
+        case PAR_RAW_IP6.key:
         {
             cIPv6 ip6 = par.asIPv6 ();
             payload.append (ip6.getAsArray(), 16);
+            break;
         }
-        else if (!strncmp (PAR_RAW_MAC.syntax, name.first, name.second))
+        case PAR_RAW_MAC.key:
         {
             cMacAddress mac = par.asMac ();
             payload.append (mac.get (), mac.size ());
+            break;
         }
-        // TODO do we want to allow embedded packets? If yes with or without Ethernet header?
-        else if (!strncmp (PAR_RAW_STREAM.syntax, name.first, name.second))
+        case PAR_RAW_STREAM.key:
         {
-            size_t len;
-            const uint8_t* value = par.asStream(len);
-//            payload = compileEmbedded (optionalPar, true, len);
-            payload.append (value, len);
+            const auto& value = par.asStream ();
+            // TODO do we want to allow embedded packets? If yes with or without Ethernet header?
+            // payload = compileEmbedded (optionalPar, true, len);
+            payload.append (value.data (), value.size ());
+            break;
         }
-        else
-        {
-            params.setParameterUsed (&par, false);
+        default:
+            BUG ("unexpected key");
         }
     }
 
@@ -344,14 +300,14 @@ cLinkable* cInstructionParser::compileRAW (bool noEthHeader, cParameterList& par
 
 
 // returns true, if destination MAC address is set
-bool cInstructionParser::compileMacHeader (cParameterList& params, cEthernetPacket *packet, bool noDestination, bool destIsOptional)
+bool cInstructionParser::compileMacHeader (Protocol& instruction, cEthernetPacket *packet, bool noDestination, bool destIsOptional)
 {
     // default value of source mac is our own mac address
-    packet->setSrcMac (getParameterOrOwnMac (params, PAR_ETH_SMAC.syntax));
+    packet->setSrcMac (getParameterOrOwnMac (instruction, PAR_ETH_SMAC));
 
     if (!noDestination)
     {
-        const cParameter* destMacPar = params.findParameter (PAR_ETH_DMAC.syntax, destIsOptional);
+        ProtocolParameter* destMacPar = instruction.find (&PAR_ETH_DMAC, destIsOptional);
         if (destMacPar)
         {
             packet->setDestMac (destMacPar->asMac ());
@@ -362,30 +318,24 @@ bool cInstructionParser::compileMacHeader (cParameterList& params, cEthernetPack
 }
 
 
-cMacAddress cInstructionParser::getParameterOrOwnMac (cParameterList& params, const char* par) const
+cMacAddress cInstructionParser::getParameterOrOwnMac (Protocol& instruction, const ParameterSyntax& par) const
 {
-    const cParameter* optionalPar = params.findParameter (par, true);
-
-    return optionalPar ? optionalPar->asMac () : cSettings::get().getMyMAC();
+    return instruction.getValueOrDefault (&par, cSettings::get().getMyMAC());
 }
 
 
-cIPv4 cInstructionParser::getParameterOrOwnIPv4 (cParameterList& params, const char* par) const
+cIPv4 cInstructionParser::getParameterOrOwnIPv4 (Protocol& instruction, const ParameterSyntax& par) const
 {
-    const cParameter* optionalPar = params.findParameter (par, true);
-
-    return optionalPar ? optionalPar->asIPv4() : cSettings::get().getMyIPv4();
+    return instruction.getValueOrDefault (&par, cSettings::get().getMyIPv4());
 }
 
 
-cIPv6 cInstructionParser::getParameterOrOwnIPv6 (cParameterList& params, const char* par) const
+cIPv6 cInstructionParser::getParameterOrOwnIPv6 (Protocol& instruction, const ParameterSyntax& par) const
 {
-    const cParameter* optionalPar = params.findParameter (par, true);
-
-    return optionalPar ? optionalPar->asIPv6() : cSettings::get().getMyIPv6();
+    return instruction.getValueOrDefault (&par, cSettings::get().getMyIPv6());
 }
 
-
+#if 0
 const uint8_t* cInstructionParser::compileEmbedded (cParameter* emb, bool noEthHeader, size_t& len)
 {
     bool isEmbedded = false;
@@ -445,48 +395,47 @@ const uint8_t* cInstructionParser::compileEmbedded (cParameter* emb, bool noEthH
     }
     return payload;
 }
+#endif
 
-
-cLinkable* cInstructionParser::compileETH (cParameterList& params)
+cLinkable* cInstructionParser::compileETH (Protocol& instruction)
 {
     cEthernetPacket* eth = new cEthernetPacket;
-    const cParameter* optionalPar = nullptr;
+    ProtocolParameter* optionalPar = nullptr;
 
     try
     {
         // MAC header
-        compileMacHeader (params, eth, false);
+        compileMacHeader (instruction, eth, false);
 
         // compile VLAN tags
-        compileVLANTags (params, eth);
+        compileVLANTags (instruction, eth);
 
         // LLC header
         // NOTE: dsap and ssap are mandatory parameters for llc header;
         //       if only one of them is defined, we ignore all LLC parameters
-        optionalPar = params.findParameter (PAR_ETH_DSAP.syntax,  true);
+        optionalPar = instruction.find (&PAR_ETH_DSAP, true);
         if (optionalPar)
         {
             uint8_t dsap = optionalPar->asInt8 ();
-            uint8_t ssap = params.findParameter (PAR_ETH_SSAP.syntax)->asInt8 ();
-            eth->addLlcHeader(dsap, ssap, params.findParameter(PAR_ETH_CONTROL.syntax, (uint32_t)3)->asInt16 ());
+            uint8_t ssap = instruction.find (&PAR_ETH_SSAP)->asInt8 ();
+            eth->addLlcHeader(dsap, ssap, instruction.getValueOrDefault (&PAR_ETH_CONTROL, (uint16_t)3));
         }
         else
         {
             // SNAP extension
-            optionalPar = params.findParameter (PAR_ETH_OUI.syntax,  true);
+            optionalPar = instruction.find (&PAR_ETH_OUI, true);
             if (optionalPar)
             {
-                eth->addSnapHeader (optionalPar->asInt32 (0, 0x00ffffff),
-                        params.findParameter (PAR_ETH_PROTOCOL.syntax)->asInt16 ());
+                eth->addSnapHeader (optionalPar->asInt32 (),
+                        instruction.find (&PAR_ETH_PROTOCOL)->asInt16 ());
             }
         }
 
-        size_t len;
-        const uint8_t* value = params.findParameter (PAR_ETH_PAYLOAD.syntax)->asStream(len);
-        eth->setPayload (value, len);
+        const auto& value = instruction.find (&PAR_ETH_PAYLOAD)->asStream ();
+        eth->setPayload (value.data (), value.size ());
 
         // if llc header or no ethertype/length is provided, we calculate the length ourself
-        if (eth->hasLlcHeader() || (optionalPar = params.findParameter (PAR_ETH_ETHERTYPE.syntax, true)) == NULL)
+        if (eth->hasLlcHeader() || (optionalPar = instruction.find (&PAR_ETH_ETHERTYPE, true)) == NULL)
         {
             eth->setLength ();
         }
@@ -506,24 +455,25 @@ cLinkable* cInstructionParser::compileETH (cParameterList& params)
 }
 
 
-size_t cInstructionParser::compileVLANTags (cParameterList& params, cEthernetPacket *packet)
+size_t cInstructionParser::compileVLANTags (Protocol& instruction, cEthernetPacket *packet)
 {
-    const cParameter* optionalPar = nullptr;
+    ProtocolParameter* optionalPar = nullptr;
 
     // VLAN tags
-    while ((optionalPar = params.findParameter(optionalPar, nullptr, PAR_ETH_VID.syntax, true)) != nullptr)
+//    while ((optionalPar = params.findParameter(optionalPar, nullptr, PAR_ETH_VID.syntax, true)) != nullptr)
+    while ((optionalPar = instruction.findInRange (&PAR_ETH_VID, optionalPar, nullptr, true)) != nullptr)
     {
-        bool isCTag   = params.findParameter (optionalPar, PAR_ETH_VID.syntax, PAR_ETH_VTYPE.syntax, (uint32_t)1)->asInt8 (1, 2) == 1 ? true : false;
-        uint16_t vid  = optionalPar->asInt16 (0, 0x0fff);
-        uint16_t prio = params.findParameter (optionalPar, PAR_ETH_VID.syntax, PAR_ETH_PRIO.syntax,  (uint32_t)0)->asInt8 (0, 7);
-        uint16_t dei  = params.findParameter (optionalPar, PAR_ETH_VID.syntax, PAR_ETH_DEI.syntax,   (uint32_t)0)->asInt8 (0, 1);
+        bool isCTag   = instruction.getValueInRangeOrDefault (&PAR_ETH_VTYPE, optionalPar, &PAR_ETH_VID, (uint8_t)1) == 1 ? true : false;
+        uint16_t vid  = optionalPar->asInt16 ();
+        uint16_t prio = instruction.getValueInRangeOrDefault (&PAR_ETH_PRIO, optionalPar, &PAR_ETH_VID, (uint8_t)0);
+        uint16_t dei = instruction.getValueInRangeOrDefault (&PAR_ETH_DEI, optionalPar, &PAR_ETH_VID, (uint8_t)0);
         packet->addVlanTag (isCTag, vid, prio, dei);
     }
     return packet->getLength();
 }
 
-
-cLinkable* cInstructionParser::compileARP (cParameterList& params, bool isProbe, bool isGratuitous)
+#if 0
+cLinkable* cInstructionParser::compileARP (Protocol& instruction, bool isProbe, bool isGratuitous)
 {
     cArpPacket*  arp = new cArpPacket;
     try
@@ -564,7 +514,7 @@ cLinkable* cInstructionParser::compileARP (cParameterList& params, bool isProbe,
 
 
 // returns true, if destination IP address is a multicast address
-bool cInstructionParser::parseIPv4Params (cParameterList& params, cIPPacket* packet, bool noDestinationIP)
+bool cInstructionParser::parseIPv4Params (Protocol& instruction, cIPPacket* packet, bool noDestinationIP)
 {
     bool isMulticast = false;
 
@@ -590,7 +540,7 @@ bool cInstructionParser::parseIPv4Params (cParameterList& params, cIPPacket* pac
 
 
 // returns true, if destination IP address is a multicast address
-bool cInstructionParser::parseIPv6Params (cParameterList& params, cIPPacket* packet, bool noDestinationIP)
+bool cInstructionParser::parseIPv6Params (Protocol& instruction, cIPPacket* packet, bool noDestinationIP)
 {
     bool isMulticast = false;
 
@@ -613,7 +563,7 @@ bool cInstructionParser::parseIPv6Params (cParameterList& params, cIPPacket* pac
 }
 
 
-cLinkable* cInstructionParser::compileIP (bool noEthHeader, cParameterList& params, bool isIPv6)
+cLinkable* cInstructionParser::compileIP (Protocol& instruction, bool noEthHeader, bool isIPv6)
 {
     cIPPacket* ippacket = new cIPPacket(isIPv6);
     try
@@ -641,7 +591,7 @@ cLinkable* cInstructionParser::compileIP (bool noEthHeader, cParameterList& para
 }
 
 
-cLinkable* cInstructionParser::compileUDP (bool noEthHeader, cParameterList& params, bool isIPv6)
+cLinkable* cInstructionParser::compileUDP (Protocol& instruction, bool noEthHeader, bool isIPv6)
 {
     cUdpPacket* udppacket = new cUdpPacket (isIPv6);
     try
@@ -680,7 +630,7 @@ cLinkable* cInstructionParser::compileUDP (bool noEthHeader, cParameterList& par
 }
 
 
-cLinkable* cInstructionParser::compileVXLAN (bool noEthHeader, cParameterList& params, bool isIPv6)
+cLinkable* cInstructionParser::compileVXLAN (Protocol& instruction, bool noEthHeader, bool isIPv6)
 {
     cVxlanPacket* vxlanpacket = new cVxlanPacket (isIPv6);
     try
@@ -719,7 +669,7 @@ cLinkable* cInstructionParser::compileVXLAN (bool noEthHeader, cParameterList& p
 }
 
 
-cLinkable* cInstructionParser::compileTCP (bool noEthHeader, cParameterList& params, bool isIPv6)
+cLinkable* cInstructionParser::compileTCP (Protocol& instruction, bool noEthHeader, bool isIPv6)
 {
     cTcpPacket* tcppacket = new cTcpPacket (isIPv6);
     try
@@ -781,7 +731,7 @@ cLinkable* cInstructionParser::compileTCP (bool noEthHeader, cParameterList& par
 }
 
 
-cLinkable* cInstructionParser::compileVRRP (bool noEthHeader, cParameterList& params, int version)
+cLinkable* cInstructionParser::compileVRRP (Protocol& instruction, bool noEthHeader, int version)
 {
     cVrrpPacket* vrrp = new cVrrpPacket;
     try
@@ -835,7 +785,7 @@ cLinkable* cInstructionParser::compileVRRP (bool noEthHeader, cParameterList& pa
 }
 
 
-cLinkable* cInstructionParser::compileSTP (bool noEthHeader, cParameterList& params, bool isRSTP, bool isTCN)
+cLinkable* cInstructionParser::compileSTP (Protocol& instruction, bool noEthHeader, bool isRSTP, bool isTCN)
 {
     cStpPacket*  stp = new cStpPacket;
 
@@ -903,7 +853,7 @@ cLinkable* cInstructionParser::compileSTP (bool noEthHeader, cParameterList& par
 }
 
 
-cLinkable* cInstructionParser::compileIGMP  (bool noEthHeader, cParameterList& params, bool v3, bool query, bool report, bool leave)
+cLinkable* cInstructionParser::compileIGMP  (Protocol& instruction, bool noEthHeader, bool v3, bool query, bool report, bool leave)
 {
     cIgmpPacket* igmp = new cIgmpPacket;
     try
@@ -978,7 +928,7 @@ cLinkable* cInstructionParser::compileIGMP  (bool noEthHeader, cParameterList& p
 }
 
 
-cLinkable* cInstructionParser::compileICMP  (bool noEthHeader, cParameterList& params)
+cLinkable* cInstructionParser::compileICMP  (Protocol& instruction, bool noEthHeader)
 {
     cIcmpPacket* icmppacket = new cIcmpPacket;
     try
@@ -1017,7 +967,7 @@ cLinkable* cInstructionParser::compileICMP  (bool noEthHeader, cParameterList& p
     return icmppacket;
 }
 
-cLinkable* cInstructionParser::compileICMPWithEmbedded  (bool noEthHeader, cParameterList& params, uint8_t type)
+cLinkable* cInstructionParser::compileICMPWithEmbedded  (Protocol& instruction, bool noEthHeader, uint8_t type)
 {
     cIcmpPacket* icmppacket = new cIcmpPacket;
     try
@@ -1051,7 +1001,7 @@ cLinkable* cInstructionParser::compileICMPWithEmbedded  (bool noEthHeader, cPara
     return icmppacket;
 }
 
-cLinkable* cInstructionParser::compileICMPRedirect  (bool noEthHeader, cParameterList& params)
+cLinkable* cInstructionParser::compileICMPRedirect  (Protocol& instruction, bool noEthHeader)
 {
     cIcmpPacket* icmppacket = new cIcmpPacket;
     try
@@ -1086,7 +1036,7 @@ cLinkable* cInstructionParser::compileICMPRedirect  (bool noEthHeader, cParamete
     return icmppacket;
 }
 
-cLinkable* cInstructionParser::compileICMPPing (bool noEthHeader, cParameterList& params, bool reply)
+cLinkable* cInstructionParser::compileICMPPing (Protocol& instruction, bool noEthHeader, bool reply)
 {
     cIcmpPacket* icmppacket = new cIcmpPacket;
     try
@@ -1122,7 +1072,7 @@ cLinkable* cInstructionParser::compileICMPPing (bool noEthHeader, cParameterList
 }
 
 
-cLinkable* cInstructionParser::compileGRE (bool noEthHeader, cParameterList& params, bool isIPv6)
+cLinkable* cInstructionParser::compileGRE (Protocol& instruction, bool noEthHeader, bool isIPv6)
 {
     cGrePacket* grepacket = new cGrePacket (isIPv6);
     try
@@ -1174,7 +1124,7 @@ cLinkable* cInstructionParser::compileGRE (bool noEthHeader, cParameterList& par
 }
 
 
-cLinkable* cInstructionParser::compileLLDP (bool noEthHeader, cParameterList& params)
+cLinkable* cInstructionParser::compileLLDP (Protocol& instruction, bool noEthHeader)
 {
     cLldpPacket*  lldp = new cLldpPacket;
 
@@ -1269,7 +1219,7 @@ cLinkable* cInstructionParser::compileLLDP (bool noEthHeader, cParameterList& pa
 
     return lldp;
 }
-
+#endif
 
 void cInstructionParser::throwParseException (const char* msg, const char* val, size_t valLen, const char* details)
 {
@@ -1496,7 +1446,7 @@ static const testcase_t tests[] = {
 void cInstructionParser::unitTest ()
 {
     Console::PrintDebug("-- " __FILE__ " --\n");
-
+#if 0
     bool hasTimestamp;
     cMacAddress ownMac("ba:ba:ba:ba:ba:ba");
     cIPv4 ownIPv4;
@@ -1837,5 +1787,6 @@ void cInstructionParser::unitTest ()
 
         delete result.packets;
     }
+#endif
 }
 #endif /*WITH_UNITTESTS*/

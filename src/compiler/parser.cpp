@@ -36,7 +36,6 @@ Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage)
     const char* p = instruction;
     const char* pProtId = nullptr;
     const char* pProtIdEnd = nullptr;
-    const ProtocolSyntax* protSyntax = nullptr;
 
     // parse timestamp
 
@@ -87,11 +86,11 @@ Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage)
     {
         if (std::strlen (proto->syntax) == protoLen && std::strncmp (pProtId, proto->syntax, protoLen) == 0)
         {
-            protSyntax = proto;
+            m_syntax = proto;
             break;
         }
     }
-    if (!protSyntax)
+    if (!m_syntax)
         throw ParseException (instruction, "Unknown protocol type", pProtId, protoLen);
 
     // parse protocol parameter list
@@ -107,19 +106,11 @@ Protocol::Protocol (const char* instruction, bool acceptTrailingGarbage)
     {
         const auto& [name, nameLen] = par.name();
         const auto& [value, valueLen] = par.value();
-#if 0
-void cInstructionParser::throwParseException (const char* msg, const char* val, size_t valLen, const char* details)
-{
-    if (details)
-        throw ParseException (m_currentInstruction, msg, details, val, (int)valLen);
-    else
-        throw ParseException (m_currentInstruction, msg, val, (int)valLen);
-}
-#endif
+
         try
         {
             m_parameters.emplace_back (name, nameLen, value, valueLen,
-                protSyntax->mandatory, protSyntax->optional, m_parameters.size ());
+                m_syntax->mandatory, m_syntax->optional, m_parameters.size ());
         }
         catch (FormatException& e)
         {
@@ -148,7 +139,7 @@ void cInstructionParser::throwParseException (const char* msg, const char* val, 
     }
 
     // check whether all mandatory parameters are provided
-    for (auto s = protSyntax->mandatory; *s;  s++)
+    for (auto s = m_syntax->mandatory; *s;  s++)
     {
         bool found = false;
         for (const auto &par : m_parameters)
@@ -635,6 +626,7 @@ static constexpr ParameterSyntaxArray PAR_UNIT_OPT = {
 static ProtocolSyntax PR_UNIT = {
     "unit",
     "",
+    __LINE__,
     empty_params,
     PAR_UNIT_OPT
 };
@@ -1078,6 +1070,22 @@ void Protocol::unitTest ()
             Protocol obj("eth(dmac=11:11:11:11:11:11, ethertype = 0x1234, payload=*) ");
             BUG_ON (!obj.isDynamic());
             BUG_ON (obj.count () != 3);
+            BUG_ON (obj.getSyntax () != &PR_ETH);
+            size_t iterated = 0;
+            for (ProtocolParameter& parameter : obj)
+            {
+                BUG_ON (parameter.position () != iterated);
+                iterated++;
+            }
+            BUG_ON (iterated != obj.count ());
+            const Protocol& constObj = obj;
+            iterated = 0;
+            for (const ProtocolParameter& parameter : constObj)
+            {
+                BUG_ON (parameter.position () != iterated);
+                iterated++;
+            }
+            BUG_ON (iterated != constObj.count ());
             MUST_THROW (obj.find (&PAR_ETH_SMAC));
             BUG_ON (obj.find (&PAR_ETH_SMAC, true));
             {
@@ -1103,6 +1111,7 @@ void Protocol::unitTest ()
             Protocol obj("eth(dmac=11:11:11:11:11:11, vid=10, prio=1, vid=20, vid=30, prio=3, ethertype=0x1234, payload=\"hello\")");
             BUG_ON (obj.isDynamic());
             BUG_ON (obj.count () != 8);
+            BUG_ON (obj.getSyntax () != &PR_ETH);
             parVID = obj.find (&PAR_ETH_VID);
             BUG_ON (!parVID);
             BUG_ON (parVID->asInt16() != 10);

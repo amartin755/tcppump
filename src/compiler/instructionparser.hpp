@@ -34,7 +34,8 @@
 class cParameterList;
 class cParameter;
 class cIPPacket;
-
+class Protocol;
+struct ParameterSyntax;
 
 class cInstructionParser
 {
@@ -62,7 +63,7 @@ public:
 
     cInstructionParser (bool ipOptionalDestMAC);
     ~cInstructionParser ();
-    void parse (const char* instruction, cResult& result, bool ignoreTrailingGarbage = false, bool noEthHeader = false);
+    void parse (Protocol& instruction, cResult& result, bool noEthHeader = false);
     static void printProtocolList (const char* proto = nullptr);
 
 #ifdef WITH_UNITTESTS
@@ -71,36 +72,34 @@ public:
 
 
 private:
-    const char* parseTimestamp (const char* p, bool& hasTimestamp, uint64_t& timestamp, bool& isAbsolute);
-    const char* parseProtocollIdentifier (const char* p, const char** identifier, size_t *len);
-
     // protocol specific parsers
-    cLinkable* compileRAW  (bool noEthHeader, cParameterList& params);
-    cLinkable* compileETH  (cParameterList& params);
-    cLinkable* compileARP  (cParameterList& params, bool isProbe = false, bool isGratuitous = false);
-    cLinkable* compileIP   (bool noEthHeader, cParameterList& params, bool isIPv6);
-    cLinkable* compileUDP  (bool noEthHeader, cParameterList& params, bool isIPv6);
-    cLinkable* compileVXLAN (bool noEthHeader, cParameterList& params, bool isIPv6);
-    cLinkable* compileVRRP (bool noEthHeader, cParameterList& params, int version);
-    cLinkable* compileSTP  (bool noEthHeader, cParameterList& params, bool isRSTP = false, bool isTCN = false);
-    cLinkable* compileIGMP (bool noEthHeader, cParameterList& params, bool v3, bool query, bool report, bool leave);
-    cLinkable* compileICMP (bool noEthHeader, cParameterList& params);
-    cLinkable* compileICMPWithEmbedded (bool noEthHeader, cParameterList& params, uint8_t type);
-    cLinkable* compileICMPRedirect (bool noEthHeader, cParameterList& params);
-    cLinkable* compileICMPPing (bool noEthHeader, cParameterList& params, bool reply);
-    cLinkable* compileTCP  (bool noEthHeader, cParameterList& params, bool isIPv6);
-    cLinkable* compileGRE (bool noEthHeader, cParameterList& params, bool isIPv6);
-    cLinkable* compileLLDP (bool noEthHeader, cParameterList& params);
-
+    cLinkable* compileRAW  (Protocol& instruction, bool noEthHeader);
+    cLinkable* compileETH  (Protocol& instruction);
+#if 0
+    cLinkable* compileARP  (Protocol& instruction, bool isProbe = false, bool isGratuitous = false);
+    cLinkable* compileIP   (Protocol& instruction, bool noEthHeader, bool isIPv6);
+    cLinkable* compileUDP  (Protocol& instruction, bool noEthHeader, bool isIPv6);
+    cLinkable* compileVXLAN (Protocol& instruction, bool noEthHeader, bool isIPv6);
+    cLinkable* compileVRRP (Protocol& instruction, bool noEthHeader, int version);
+    cLinkable* compileSTP  (Protocol& instruction, bool noEthHeader, bool isRSTP = false, bool isTCN = false);
+    cLinkable* compileIGMP (Protocol& instruction, bool noEthHeader, bool v3, bool query, bool report, bool leave);
+    cLinkable* compileICMP (Protocol& instruction, bool noEthHeader);
+    cLinkable* compileICMPWithEmbedded (Protocol& instruction, bool noEthHeader, uint8_t type);
+    cLinkable* compileICMPRedirect (Protocol& instruction, bool noEthHeader);
+    cLinkable* compileICMPPing (Protocol& instruction, bool noEthHeader, bool reply);
+    cLinkable* compileTCP  (Protocol& instruction, bool noEthHeader, bool isIPv6);
+    cLinkable* compileGRE (Protocol& instruction, bool noEthHeader, bool isIPv6);
+    cLinkable* compileLLDP (Protocol& instruction, bool noEthHeader);
+#endif
     // helpers
-    bool   compileMacHeader (cParameterList& params, cEthernetPacket* packet, bool noDestination, bool destIsOptional = false);
-    size_t compileVLANTags  (cParameterList& params, cEthernetPacket* packet);
-    bool   parseIPv4Params  (cParameterList& params, cIPPacket* packet, bool noDestinationIP = false);
-    bool   parseIPv6Params  (cParameterList& params, cIPPacket* packet, bool noDestinationIP = false);
+    bool   compileMacHeader (Protocol& instruction, cEthernetPacket* packet, bool noDestination, bool destIsOptional = false);
+    size_t compileVLANTags  (Protocol& instruction, cEthernetPacket* packet);
+    bool   parseIPv4Params  (Protocol& instruction, cIPPacket* packet, bool noDestinationIP = false);
+    bool   parseIPv6Params  (Protocol& instruction, cIPPacket* packet, bool noDestinationIP = false);
     const uint8_t* compileEmbedded  (cParameter* emb, bool noEthHeader, size_t& len);
-    cMacAddress getParameterOrOwnMac (cParameterList& params, const char* par) const;
-    cIPv4  getParameterOrOwnIPv4 (cParameterList& params, const char* par) const;
-    cIPv6  getParameterOrOwnIPv6 (cParameterList& params, const char* par) const;
+    cMacAddress getParameterOrOwnMac (Protocol& instruction, const ParameterSyntax& par) const;
+    cIPv4  getParameterOrOwnIPv4 (Protocol& instruction, const ParameterSyntax& par) const;
+    cIPv6  getParameterOrOwnIPv6 (Protocol& instruction, const ParameterSyntax& par) const;
 
 
     void throwParseException (const char* msg, const char* val, size_t valLen = 0, const char* details = nullptr);

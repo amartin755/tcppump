@@ -453,6 +453,70 @@ public:
     Protocol (const char* instruction, bool acceptTrailingGarbage = false);
 
     /**
+     * Mutable iterator type for protocol parameters.
+     */
+    typedef std::vector<ProtocolParameter>::iterator iterator;
+
+    /**
+     * Constant iterator type for protocol parameters.
+     */
+    typedef std::vector<ProtocolParameter>::const_iterator const_iterator;
+
+    /**
+     * Returns an iterator to the first protocol parameter.
+     * @return iterator to the first parameter
+     */
+    iterator begin ()
+    {
+        return m_parameters.begin ();
+    }
+
+    /**
+     * Returns an iterator past the last protocol parameter.
+     * @return iterator past the last parameter
+     */
+    iterator end ()
+    {
+        return m_parameters.end ();
+    }
+
+    /**
+     * Returns a constant iterator to the first protocol parameter.
+     * @return constant iterator to the first parameter
+     */
+    const_iterator begin () const
+    {
+        return m_parameters.begin ();
+    }
+
+    /**
+     * Returns a constant iterator past the last protocol parameter.
+     * @return constant iterator past the last parameter
+     */
+    const_iterator end () const
+    {
+        return m_parameters.end ();
+    }
+
+    /**
+     * Returns a constant iterator to the first protocol parameter.
+     * @return constant iterator to the first parameter
+     */
+    const_iterator cbegin () const
+    {
+        return m_parameters.cbegin ();
+    }
+
+    /**
+     * Returns a constant iterator past the last protocol parameter.
+     * @return constant iterator past the last parameter
+     */
+    const_iterator cend () const
+    {
+        return m_parameters.cend ();
+    }
+
+    /**
      * Finds the first parameter with the given syntax.
      * @param parameter the parameter syntax to search for
      * @param dontThrow if true, no exception will be thrown if the parameter is not found, instead nullptr will be returned
@@ -484,6 +548,20 @@ public:
         return findParameter (parameter, start, stop, dontThrow);
     }
 
+    /**
+     * Selects the appropriate return type for value accessors.
+     *
+     * Integral types and double are returned by value. This avoids returning
+     * references to temporary or internally stored scalar values and keeps
+     * the public API for scalar parameters consistent and inexpensive.
+     *
+     * All other supported types, such as cIPv4, cIPv6, cMacAddress and
+     * cUUID, are returned as constant references. The referenced object remains
+     * owned by the ProtocolParameter and is valid for the lifetime of that
+     * parameter and the containing Protocol object.
+     *
+     * @tparam T The requested parameter value type.
+     */
     template<typename T>
     using get_set_t =
         std::conditional_t<is_value_type_v<T>, T, const T&>;
@@ -519,6 +597,15 @@ public:
     }
 
     /**
+     * Returns the protocol syntax of this protocol.
+     * @return the protocol syntax
+     */
+    const struct ProtocolSyntax* getSyntax () const
+    {
+        return m_syntax;
+    }
+
+    /**
      * Checks if at least one parameter is a dynamic parameter (i.e. a random value).
      * @return true if at least one parameter is dynamic, false otherwise
      */
@@ -549,7 +636,7 @@ private:
 
 
 private:
-    struct ProtocolSyntax *m_syntax;
+    const struct ProtocolSyntax *m_syntax;
     std::vector<ProtocolParameter> m_parameters;
     bool m_isDynamic;
     uint64_t m_timestamp;

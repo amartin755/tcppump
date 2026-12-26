@@ -110,9 +110,9 @@ void cCompiler::processPackets (const std::vector<std::string>& input)
         parsedInstructions.emplace_back (packet.c_str());
     }
 #endif
-    for (const auto & packet : input)
+    for (auto & packet : parsedInstructions)
     {
-        cInstructionParser (m_ipOptionalDestMAC).parse (packet.c_str(), result);
+        cInstructionParser (m_ipOptionalDestMAC).parse (packet, result);
         if (result.hasTimestamp)
         {
             m_data.hasUserTimestamps = true;

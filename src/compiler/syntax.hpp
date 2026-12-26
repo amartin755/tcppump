@@ -54,6 +54,7 @@ struct ProtocolSyntax
 {
     const char* syntax;
     const char* descr;
+    const int   key;
     const ParameterSyntax* const* mandatory;
     const ParameterSyntax* const* optional;
 };
@@ -146,6 +147,7 @@ inline constexpr ParameterSyntaxArray PAR_RAW_OPT = {
 inline constexpr ProtocolSyntax PR_RAW = {
     "raw",
     "raw custom packet",
+    __LINE__,
     empty_params,
     PAR_RAW_OPT
 };
@@ -191,7 +193,7 @@ inline constexpr ParameterSyntax PAR_ETH_OUI = {
 };
 inline constexpr ParameterSyntax PAR_ETH_PROTOCOL = {
     "protocol",
-    "ProtocolSyntax identifier",
+    "Protocol identifier",
     Int16,
     __LINE__
 };
@@ -260,6 +262,7 @@ inline constexpr ParameterSyntaxArray PAR_ETH_OPT = {
 inline constexpr ProtocolSyntax PR_ETH = {
     "eth",
     "Ethernet II or IEEE802.3 packet",
+    __LINE__,
     PAR_ETH_MAN,
     PAR_ETH_OPT
 };
@@ -371,6 +374,7 @@ inline constexpr ParameterSyntaxArray PAR_IPV4_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_IPV4 = {
     "ipv4",
     "Raw IPv4 packet",
+    __LINE__,
     PAR_IPV4_MANDATORY,
     PAR_IPV4_OPTIONAL
 };
@@ -391,6 +395,7 @@ inline constexpr ParameterSyntaxArray PAR_IPV6_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_IPV6 = {
     "ipv6",
     "Raw IPv6 packet",
+    __LINE__,
     PAR_IPV6_MANDATORY,
     PAR_IPV6_OPTIONAL
 };
@@ -437,7 +442,8 @@ inline constexpr ParameterSyntaxArray PAR_UDP4_OPTIONAL = {
 };
 inline constexpr ProtocolSyntax PR_UDP4 = {
     "udp",
-    "IPv4 User Datagram ProtocolSyntax",
+    "IPv4 User Datagram Protocol",
+    __LINE__,
     PAR_UDP4_MANDATORY,
     PAR_UDP4_OPTIONAL
 };
@@ -459,7 +465,8 @@ inline constexpr ParameterSyntaxArray PAR_UDP6_OPTIONAL = {
 };
 inline constexpr ProtocolSyntax PR_UDP6 = {
     "udp6",
-    "IPv6 User Datagram ProtocolSyntax",
+    "IPv6 User Datagram Protocol",
+    __LINE__,
     PAR_UDP6_MANDATORY,
     PAR_UDP6_OPTIONAL
 };
@@ -486,6 +493,7 @@ inline constexpr ParameterSyntaxArray PAR_ARP_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ARP = {
     "arp",
     "Raw ARP packet",
+    __LINE__,
     PAR_ARP_MANDATORY,
     PAR_ARP_OPTIONAL
 };
@@ -501,6 +509,7 @@ inline constexpr ParameterSyntaxArray PAR_ARP_PROBE_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ARP_PROBE = {
     "arp-probe",
     "ARP probe packet",
+    __LINE__,
     PAR_ARP_PROBE_MANDATORY,
     PAR_ARP_PROBE_OPTIONAL
 };
@@ -516,6 +525,7 @@ inline constexpr ParameterSyntaxArray PAR_ARP_ANNOUNCE_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ARP_ANNOUNCE = {
     "arp-announce",
     "ARP announce packet",
+    __LINE__,
     PAR_ARP_ANNOUNCE_MANDATORY,
     PAR_ARP_ANNOUNCE_OPTIONAL
 };
@@ -586,7 +596,8 @@ inline constexpr ParameterSyntaxArray PAR_VRRP_OPTIONAL = {
 };
 inline constexpr ProtocolSyntax PR_VRRP = {
     "vrrp",
-    "Virual Router Redundancy ProtocolSyntax V2",
+    "Virtual Router Redundancy Protocol V2",
+    __LINE__,
     PAR_VRRP_MANDATORY,
     PAR_VRRP_OPTIONAL
 };
@@ -608,7 +619,8 @@ inline constexpr ParameterSyntaxArray PAR_VRRP3_OPTIONAL = {
 };
 inline constexpr ProtocolSyntax PR_VRRP3 = {
     "vrrp3",
-    "Virual Router Redundancy ProtocolSyntax V3",
+    "Virtual Router Redundancy Protocol V3",
+    __LINE__,
     PAR_VRRP3_MANDATORY,
     PAR_VRRP3_OPTIONAL
 };
@@ -791,7 +803,8 @@ inline constexpr ParameterSyntaxArray PAR_STP_OPTIONAL = {
 };
 inline constexpr ProtocolSyntax PR_STP = {
     "stp",
-    "Spanning Tree ProtocolSyntax",
+    "Spanning Tree Protocol",
+    __LINE__,
     PAR_STP_MANDATORY,
     PAR_STP_OPTIONAL
 };
@@ -826,7 +839,8 @@ inline constexpr ParameterSyntaxArray PAR_RSTP_OPTIONAL = {
 };
 inline constexpr ProtocolSyntax PR_RSTP = {
     "rstp",
-    "Rapid Spanning Tree ProtocolSyntax",
+    "Rapid Spanning Tree Protocol",
+    __LINE__,
     PAR_RSTP_MANDATORY,
     PAR_RSTP_OPTIONAL
 };
@@ -840,6 +854,7 @@ inline constexpr ParameterSyntaxArray PAR_STP_TCN_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_STP_TCN = {
     "stp-tcn",
     "STP Topology Change Notification",
+    __LINE__,
     PAR_STP_TCN_MANDATORY,
     PAR_STP_TCN_OPTIONAL
 };
@@ -924,6 +939,7 @@ inline constexpr ParameterSyntaxArray PAR_IGMP_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_IGMP = {
     "igmp",
     "Raw IGMP V1/V2 packet",
+    __LINE__,
     PAR_IGMP_MANDATORY,
     PAR_IGMP_OPTIONAL
 };
@@ -941,6 +957,7 @@ inline constexpr ParameterSyntaxArray PAR_IGMP_QUERY_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_IGMP_QUERY = {
     "igmp-query",
     "IGMP V1/V2 Query",
+    __LINE__,
     PAR_IGMP_QUERY_MANDATORY,
     PAR_IGMP_QUERY_OPTIONAL
 };
@@ -962,6 +979,7 @@ inline constexpr ParameterSyntaxArray PAR_IGMP3_QUERY_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_IGMP3_QUERY = {
     "igmp3-query",
     "IGMP V3 Query",
+    __LINE__,
     PAR_IGMP3_QUERY_MANDATORY,
     PAR_IGMP3_QUERY_OPTIONAL
 };
@@ -978,6 +996,7 @@ inline constexpr ParameterSyntaxArray PAR_IGMP_REPORT_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_IGMP_REPORT = {
     "igmp-report",
     "IGMP V1/V2 Report",
+    __LINE__,
     PAR_IGMP_REPORT_MANDATORY,
     PAR_IGMP_REPORT_OPTIONAL
 };
@@ -994,6 +1013,7 @@ inline constexpr ParameterSyntaxArray PAR_IGMP_LEAVE_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_IGMP_LEAVE = {
     "igmp-leave",
     "IGMP V1/V2 Leave",
+    __LINE__,
     PAR_IGMP_LEAVE_MANDATORY,
     PAR_IGMP_LEAVE_OPTIONAL
 };
@@ -1059,6 +1079,7 @@ inline constexpr ParameterSyntaxArray PAR_ICMP4_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ICMP4 = {
     "icmp",
     "Raw ICMPv4 packet",
+    __LINE__,
     PAR_ICMP4_MANDATORY,
     PAR_ICMP4_OPTIONAL
 };
@@ -1080,6 +1101,7 @@ inline constexpr ParameterSyntaxArray PAR_ICMP4_UNREACH_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ICMP4_UNREACH = {
     "icmp-unreachable",
     "ICMPv4 Unreachable",
+    __LINE__,
     PAR_ICMP4_UNREACH_MANDATORY,
     PAR_ICMP4_UNREACH_OPTIONAL
 };
@@ -1101,6 +1123,7 @@ inline constexpr ParameterSyntaxArray PAR_ICMP4_SRCQ_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ICMP4_SRCQ = {
     "icmp-src-quench",
     "ICMPv4 Source Quench",
+    __LINE__,
     PAR_ICMP4_SRCQ_MANDATORY,
     PAR_ICMP4_SRCQ_OPTIONAL
 };
@@ -1122,6 +1145,7 @@ inline constexpr ParameterSyntaxArray PAR_ICMP4_TIMEX_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ICMP4_TIMEX = {
     "icmp-time-exceeded",
     "ICMPv4 Time Exceeded",
+    __LINE__,
     PAR_ICMP4_TIMEX_MANDATORY,
     PAR_ICMP4_TIMEX_OPTIONAL
 };
@@ -1144,6 +1168,7 @@ inline constexpr ParameterSyntaxArray PAR_ICMP4_REDIR_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ICMP4_REDIR = {
     "icmp-redirect",
     "ICMPv4 Redirect",
+    __LINE__,
     PAR_ICMP4_REDIR_MANDATORY,
     PAR_ICMP4_REDIR_OPTIONAL
 };
@@ -1166,6 +1191,7 @@ inline constexpr ParameterSyntaxArray PAR_ICMP4_ECHO_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ICMP4_ECHO = {
     "icmp-echo",
     "ICMPv4 Echo Request (Ping)",
+    __LINE__,
     PAR_ICMP4_ECHO_MANDATORY,
     PAR_ICMP4_ECHO_OPTIONAL
 };
@@ -1188,6 +1214,7 @@ inline constexpr ParameterSyntaxArray PAR_ICMP4_ECHOR_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_ICMP4_ECHOR = {
     "icmp-echo-reply",
     "ICMPv4 Echo Reply",
+    __LINE__,
     PAR_ICMP4_ECHOR_MANDATORY,
     PAR_ICMP4_ECHOR_OPTIONAL
 };
@@ -1326,6 +1353,7 @@ inline constexpr ParameterSyntaxArray PAR_TCP4_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_TCP4 = {
     "tcp",
     "Raw TCPv4 packet",
+    __LINE__,
     PAR_TCP4_MANDATORY,
     PAR_TCP4_OPTIONAL
 };
@@ -1361,6 +1389,7 @@ inline constexpr ParameterSyntaxArray PAR_TCP6_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_TCP6 = {
     "tcp6",
     "Raw TCPv6 packet",
+    __LINE__,
     PAR_TCP6_MANDATORY,
     PAR_TCP6_OPTIONAL
 };
@@ -1398,6 +1427,7 @@ inline constexpr ParameterSyntaxArray PAR_VXLAN4_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_VXLAN4 = {
     "vxlan",
     "IPv4 Virtual eXtensible Local Area Network",
+    __LINE__,
     PAR_VXLAN4_MANDATORY,
     PAR_VXLAN4_OPTIONAL
 };
@@ -1420,6 +1450,7 @@ inline constexpr ParameterSyntaxArray PAR_VXLAN6_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_VXLAN6 = {
     "vxlan6",
     "IPv6 Virtual eXtensible Local Area Network",
+    __LINE__,
     PAR_VXLAN6_MANDATORY,
     PAR_VXLAN6_OPTIONAL
 };
@@ -1468,6 +1499,7 @@ inline constexpr ParameterSyntaxArray PAR_GRE4_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_GRE4 = {
     "gre",
     "IPv4 Generic Routing Encapsulation",
+    __LINE__,
     PAR_GRE4_MANDATORY,
     PAR_GRE4_OPTIONAL
 };
@@ -1490,6 +1522,7 @@ inline constexpr ParameterSyntaxArray PAR_GRE6_OPTIONAL = {
 inline constexpr ProtocolSyntax PR_GRE6 = {
     "gre6",
     "IPv6 Generic Routing Encapsulation",
+    __LINE__,
     PAR_GRE6_MANDATORY,
     PAR_GRE6_OPTIONAL
 };
@@ -1726,22 +1759,22 @@ inline constexpr ParameterSyntax PAR_LLDP_PVID = {
     Int16,
     __LINE__
 };
-// Port And ProtocolSyntax VLAN TLV (IEEE 802.1Q-2022 D.2.2)
+// Port And Protocol VLAN TLV (IEEE 802.1Q-2022 D.2.2)
 inline constexpr ParameterSyntax PAR_LLDP_PPVID = {
     "ppvid",
-    "Port and ProtocolSyntax VLAN ID",
+    "Port and Protocol VLAN ID",
     Int16,
     __LINE__
 };
 inline constexpr ParameterSyntax PAR_LLDP_PPVID_SUP = {
     "PPVID-SUP",
-    "Port and ProtocolSyntax VLAN supported",
+    "Port and Protocol VLAN supported",
     Bit,
     __LINE__
 };
 inline constexpr ParameterSyntax PAR_LLDP_PPVID_EN = {
     "PPVID-EN",
-    "Port and ProtocolSyntax VLAN enabled",
+    "Port and Protocol VLAN enabled",
     Bit,
     __LINE__
 };
@@ -1760,10 +1793,10 @@ inline constexpr ParameterSyntax PAR_LLDP_VLAN_NAME_VID = {
     Int16,
     __LINE__
 };
-// ProtocolSyntax Identity TLV (IEEE 802.1Q-2022 D.2.4)
+// Protocol Identity TLV (IEEE 802.1Q-2022 D.2.4)
 inline constexpr ParameterSyntax PAR_LLDP_PROTO_ID = {
     "proto-id",
-    "ProtocolSyntax Identity",
+    "Protocol Identity",
     Bytestream,
     __LINE__,
     "0",
@@ -1927,7 +1960,7 @@ inline constexpr ParameterSyntax PAR_LLDP_APPL_SEL = {
 };
 inline constexpr ParameterSyntax PAR_LLDP_APPL_PROTO = {
     "appl-prio-proto",
-    "ProtocolSyntax ID",
+    "Protocol ID",
     Int16,
     __LINE__
 };
@@ -2052,7 +2085,7 @@ inline constexpr ParameterSyntax PAR_LLDP_APPL_VLAN_SEL = {
 };
 inline constexpr ParameterSyntax PAR_LLDP_APPL_VLAN_PROTO = {
     "appl-vlan-proto",
-    "ProtocolSyntax ID",
+    "Protocol ID",
     Int16,
     __LINE__
 };
@@ -2607,7 +2640,8 @@ inline constexpr ParameterSyntaxArray PAR_LLDP_OPTIONAL = {
 };
 inline constexpr ProtocolSyntax PR_LLDP = {
     "lldp",
-    "Link Layer Discovery ProtocolSyntax",
+    "Link Layer Discovery Protocol",
+    __LINE__,
     empty_params,
     PAR_LLDP_OPTIONAL
 };

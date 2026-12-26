@@ -130,8 +130,8 @@ int cFileParser::parse (cInstructionParser::cResult& result)
                     result.timestamp  = delay;
                     try
                     {
-                        cInstructionParser (ipOptionalDestMAC)
-                                .parse (instructionBuffer, result);
+//                        cInstructionParser (ipOptionalDestMAC)
+//                                .parse (instructionBuffer, result);
                         return 0;
                     }
                     catch (ParseException &e)
