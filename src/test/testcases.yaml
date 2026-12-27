@@ -650,7 +650,7 @@ testcases:
       - >-
         ipv4(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=255, id=65536,
         payload = 0123456789abcdef0123456789abcdef)
-    will_fail: true
+    expected_output: '64:68: error: Range of parameter violated'
 
   - name: ipv4-28--ok
     input:
@@ -685,7 +685,7 @@ testcases:
       - >-
         ipv4(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=255, id=1,
         payload = *65516)
-    will_fail: true
+    expected_output: '1:1: error: Range of parameter violated'
 
   - name: ipv4-33--ok
     input:
@@ -1057,7 +1057,7 @@ testcases:
       - >-
         udp(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=1, dport=2, id=1,
         payload = *65508)
-    will_fail: true
+    expected_output: '1:1: error: Range of parameter violated'
 
   - name: udp-25--ok
     input:

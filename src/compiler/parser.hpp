@@ -143,7 +143,7 @@ public:
     {
         return get<cUUID> ();
     }
-    const Protocol& asNested () const
+    Protocol& asNested ()
     {
         // TODO unify via get
         return *m_value.pNested;
@@ -415,7 +415,7 @@ private:
         cMacAddress           *pMAC;
         cUUID                 *pUUID;
         std::vector<uint8_t>  *pStream;
-        const Protocol        *pNested;
+        Protocol              *pNested;
     }m_value;
 
     std::variant<

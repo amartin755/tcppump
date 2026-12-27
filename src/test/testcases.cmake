@@ -357,7 +357,7 @@ set_tests_properties("ipv4-26--ok" PROPERTIES PASS_REGULAR_EXPRESSION "112233445
 
 add_test(NAME "ipv4-27--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "ipv4(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=255, id=65536, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("ipv4-27--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("ipv4-27--nok" PROPERTIES WILL_FAIL TRUE)
+set_tests_properties("ipv4-27--nok" PROPERTIES PASS_REGULAR_EXPRESSION "64:68: error: Range of parameter violated")
 
 add_test(NAME "ipv4-28--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "pcap" "-w" "${TEST_TMP_DIR}/ipv4-28--ok.pcap" "ipv4(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=255, id=1, payload = *1480)")
 set_tests_properties("ipv4-28--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -385,7 +385,7 @@ set_tests_properties("ipv4-31--ok-diff" PROPERTIES FIXTURES_REQUIRED "ipv4-31--o
 
 add_test(NAME "ipv4-32--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "ipv4(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=255, id=1, payload = *65516)")
 set_tests_properties("ipv4-32--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("ipv4-32--nok" PROPERTIES WILL_FAIL TRUE)
+set_tests_properties("ipv4-32--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: error: Range of parameter violated")
 
 add_test(NAME "ipv4-33--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "ipv4(dip=10.20.30.40, dmac=11:22:33:44:55:66, df, ttl=255, dscp=0x0, ecn=3, protocol=255, payload = 0123456789abcdef0123456789abcdef)")
 set_tests_properties("ipv4-33--ok" PROPERTIES FIXTURES_REQUIRED setup)
@@ -601,7 +601,7 @@ set_tests_properties("udp-23--ok-diff" PROPERTIES FIXTURES_REQUIRED "udp-23--ok-
 
 add_test(NAME "udp-24--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "udp(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=1, dport=2, id=1, payload = *65508)")
 set_tests_properties("udp-24--nok" PROPERTIES FIXTURES_REQUIRED setup)
-set_tests_properties("udp-24--nok" PROPERTIES WILL_FAIL TRUE)
+set_tests_properties("udp-24--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: error: Range of parameter violated")
 
 add_test(NAME "udp-25--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "udp(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=1, dport=2, payload = FE)")
 set_tests_properties("udp-25--ok" PROPERTIES FIXTURES_REQUIRED setup)

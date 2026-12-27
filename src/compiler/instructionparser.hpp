@@ -35,6 +35,7 @@ class cParameterList;
 class cParameter;
 class cIPPacket;
 class Protocol;
+class ProtocolParameter;
 struct ParameterSyntax;
 
 class cInstructionParser
@@ -76,9 +77,9 @@ private:
     cLinkable* compileRAW  (Protocol& instruction, bool noEthHeader);
     cLinkable* compileETH  (Protocol& instruction);
     cLinkable* compileARP  (Protocol& instruction, bool isProbe = false, bool isGratuitous = false);
-#if 0
     cLinkable* compileIP   (Protocol& instruction, bool noEthHeader, bool isIPv6);
     cLinkable* compileUDP  (Protocol& instruction, bool noEthHeader, bool isIPv6);
+#if 0
     cLinkable* compileVXLAN (Protocol& instruction, bool noEthHeader, bool isIPv6);
     cLinkable* compileVRRP (Protocol& instruction, bool noEthHeader, int version);
     cLinkable* compileSTP  (Protocol& instruction, bool noEthHeader, bool isRSTP = false, bool isTCN = false);
@@ -96,7 +97,7 @@ private:
     size_t compileVLANTags  (Protocol& instruction, cEthernetPacket* packet);
     bool   parseIPv4Params  (Protocol& instruction, cIPPacket* packet, bool noDestinationIP = false);
     bool   parseIPv6Params  (Protocol& instruction, cIPPacket* packet, bool noDestinationIP = false);
-    const uint8_t* compileEmbedded  (cParameter* emb, bool noEthHeader, size_t& len);
+    const uint8_t* compileEmbedded  (ProtocolParameter* emb, bool noEthHeader, size_t& len);
     cMacAddress getParameterOrOwnMac (Protocol& instruction, const ParameterSyntax& par) const;
     cIPv4  getParameterOrOwnIPv4 (Protocol& instruction, const ParameterSyntax& par) const;
     cIPv6  getParameterOrOwnIPv6 (Protocol& instruction, const ParameterSyntax& par) const;

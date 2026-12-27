@@ -92,7 +92,6 @@ void cInstructionParser::parse (Protocol& instruction, cResult& result, bool noE
         case PR_ARP_ANNOUNCE.key:
             result.packets = compileARP (instruction, false, true);
             break;
-#if 0
         case PR_IPV4.key:
             result.packets = compileIP (instruction, noEthHeader, false);
             break;
@@ -105,6 +104,7 @@ void cInstructionParser::parse (Protocol& instruction, cResult& result, bool noE
         case PR_UDP6.key:
             result.packets = compileUDP (instruction, noEthHeader, true);
             break;
+#if 0
         case PR_VRRP.key:
             result.packets = compileVRRP (instruction, noEthHeader, 2);
             break;
@@ -335,13 +335,12 @@ cIPv6 cInstructionParser::getParameterOrOwnIPv6 (Protocol& instruction, const Pa
     return instruction.getValueOrDefault (&par, cSettings::get().getMyIPv6());
 }
 
-#if 0
-const uint8_t* cInstructionParser::compileEmbedded (cParameter* emb, bool noEthHeader, size_t& len)
-{
-    bool isEmbedded = false;
-    const uint8_t* payload = emb->asEmbedded (isEmbedded, len);
 
-    if (isEmbedded)
+const uint8_t* cInstructionParser::compileEmbedded (ProtocolParameter* emb, bool noEthHeader, size_t& len)
+{
+//    const uint8_t* payload = emb->asEmbedded (isEmbedded, len);
+
+    if (emb->isNested ())
     {
         cResult res;
 
@@ -352,7 +351,7 @@ const uint8_t* cInstructionParser::compileEmbedded (cParameter* emb, bool noEthH
 
         try
         {
-            parse ((char*)payload, res, true, noEthHeader);
+            parse (emb->asNested (), res, noEthHeader);
 
             // restore changed mtu
             cSettings::get().setMyMTU (mtu);
@@ -379,23 +378,30 @@ const uint8_t* cInstructionParser::compileEmbedded (cParameter* emb, bool noEthH
         {
             if (!noEthHeader)
             {
-                payload = eth->get ();
-                len     = eth->getLength ();
+                len = eth->getLength ();
+                return eth->get ();
             }
             else
             {
-                payload = eth->getPayload ();
-                len     = eth->getPayloadLength ();
+                len = eth->getPayloadLength ();
+                return eth->getPayload ();
             }
         }
         else
         {
-            throwParseException ("unsupported embedded packet", (char*)payload, len);
+            len = 0;
+            BUG ("unsupported embedded packet");
+            return nullptr;
         }
     }
-    return payload;
+    else
+    {
+        const auto& payload = emb->asStream ();
+        len = payload.size();
+        return payload.data ();
+    }
 }
-#endif
+
 
 cLinkable* cInstructionParser::compileETH (Protocol& instruction)
 {
@@ -511,27 +517,27 @@ cLinkable* cInstructionParser::compileARP (Protocol& instruction, bool isProbe, 
     return arp;
 }
 
-#if 0
+
 // returns true, if destination IP address is a multicast address
 bool cInstructionParser::parseIPv4Params (Protocol& instruction, cIPPacket* packet, bool noDestinationIP)
 {
     bool isMulticast = false;
 
-    packet->setDSCP         (params.findParameter (PAR_IP_DSCP.syntax, (uint32_t)0)->asInt8(0, 0x3f));
-    packet->setECN          (params.findParameter (PAR_IP_ECN.syntax, (uint32_t)0)->asInt8(0, 3));
-    packet->setTimeToLive   (params.findParameter (PAR_IP_TTL.syntax, (uint32_t)64)->asInt8());
-    packet->setDontFragment (params.findParameter (PAR_IP4_DF.syntax, (uint32_t)0)->asInt8(0, 1));
+    packet->setDSCP         (instruction.getValueOrDefault<uint8_t> (&PAR_IP_DSCP, 0));
+    packet->setECN          (instruction.getValueOrDefault<uint8_t> (&PAR_IP_ECN, 0));
+    packet->setTimeToLive   (instruction.getValueOrDefault<uint8_t> (&PAR_IP_TTL, 64));
+    packet->setDontFragment (instruction.getValueOrDefault<uint8_t> (&PAR_IP4_DF, 0));
     if (!noDestinationIP)
     {
-        const cIPv4 destIP = params.findParameter (PAR_IP4_DIP.syntax)->asIPv4();
+        const cIPv4 destIP = instruction.getValue<cIPv4> (&PAR_IP4_DIP);
         packet->setDestination (destIP);
         isMulticast = destIP.isMulticast();
     }
-    packet->setSource (getParameterOrOwnIPv4 (params, PAR_IP4_SIP.syntax));
-    cParameter* optionalPar = params.findParameter (PAR_IP4_ID.syntax, true);
+    packet->setSource (getParameterOrOwnIPv4 (instruction, PAR_IP4_SIP));
+    ProtocolParameter* optionalPar = instruction.find (&PAR_IP4_ID, true);
     if (optionalPar)
         packet->setIdentification(optionalPar->asInt16());
-    optionalPar = params.findParameter (PAR_IP4_CHKSUM.syntax, true);
+    optionalPar = instruction.find (&PAR_IP4_CHKSUM, true);
     if (optionalPar)
         packet->setHeaderChksum (optionalPar->asInt16());
     return isMulticast;
@@ -543,20 +549,20 @@ bool cInstructionParser::parseIPv6Params (Protocol& instruction, cIPPacket* pack
 {
     bool isMulticast = false;
 
-    packet->setDSCP       (params.findParameter (PAR_IP_DSCP.syntax, (uint32_t)0)->asInt8(0, 0x3f));
-    packet->setECN        (params.findParameter (PAR_IP_ECN.syntax,  (uint32_t)0)->asInt8(0, 3));
-    packet->setTimeToLive (params.findParameter (PAR_IP_TTL.syntax, (uint32_t)64)->asInt8());
+    packet->setDSCP       (instruction.getValueOrDefault<uint8_t> (&PAR_IP_DSCP, 0));
+    packet->setECN        (instruction.getValueOrDefault<uint8_t> (&PAR_IP_ECN, 0));
+    packet->setTimeToLive (instruction.getValueOrDefault<uint8_t> (&PAR_IP_TTL, 64));
 
     if (!noDestinationIP)
     {
-        const cIPv6 destIP = params.findParameter (PAR_IP6_DIP.syntax)->asIPv6();
+        const cIPv6 destIP = instruction.getValue<cIPv6> (&PAR_IP6_DIP);
         packet->setDestination (destIP);
         isMulticast = destIP.isMulticast();
     }
-    packet->setSource (getParameterOrOwnIPv6 (params, PAR_IP6_SIP.syntax));
-    cParameter* optionalPar = params.findParameter (PAR_IP6_FL.syntax, true);
+    packet->setSource (getParameterOrOwnIPv6 (instruction, PAR_IP6_SIP));
+    ProtocolParameter* optionalPar = instruction.find (&PAR_IP6_FL, true);
     if (optionalPar)
-        packet->setFlowLabel (optionalPar->asInt32(0, 0xfffff));
+        packet->setFlowLabel (optionalPar->asInt32 ());
 
     return isMulticast;
 }
@@ -568,17 +574,16 @@ cLinkable* cInstructionParser::compileIP (Protocol& instruction, bool noEthHeade
     try
     {
         cEthernetPacket& eth = ippacket->getFirstEthernetPacket();
-        bool destIsMulticast = isIPv6 ? parseIPv6Params (params, ippacket) : parseIPv4Params (params, ippacket);
+        bool destIsMulticast = isIPv6 ? parseIPv6Params (instruction, ippacket) : parseIPv4Params (instruction, ippacket);
 
         if (!noEthHeader)
         {
             // --> dest mac is set automatically, if dest IP is a multicast OR user has NOT provided a dest MAC
-            compileMacHeader  (params, &eth, false, m_ipOptionalDestMAC || destIsMulticast);
-            compileVLANTags   (params, &eth);
+            compileMacHeader  (instruction, &eth, false, m_ipOptionalDestMAC || destIsMulticast);
+            compileVLANTags   (instruction, &eth);
         }
-        size_t len;
-        const uint8_t* payload = params.findParameter (PAR_IP_PAYLOAD.syntax)->asStream(len);
-        ippacket->compile (params.findParameter (PAR_IP_PROTOCOL.syntax)->asInt8(), nullptr, 0, payload, len);
+        const auto& payload = instruction.getValue<std::vector<uint8_t>> (&PAR_IP_PAYLOAD);
+        ippacket->compile (instruction.getValue<uint8_t> (&PAR_IP_PROTOCOL), nullptr, 0, payload.data(), payload.size());
     }
     catch (...)
     {
@@ -596,25 +601,25 @@ cLinkable* cInstructionParser::compileUDP (Protocol& instruction, bool noEthHead
     try
     {
         cEthernetPacket& eth = udppacket->getFirstEthernetPacket();
-        bool destIsMulticast = isIPv6 ? parseIPv6Params (params, udppacket) : parseIPv4Params (params, udppacket);
+        bool destIsMulticast = isIPv6 ? parseIPv6Params (instruction, udppacket) : parseIPv4Params (instruction, udppacket);
 
         if (!noEthHeader)
         {
             // --> dest mac is set automatically, if dest IP is a multicast OR user has NOT provided a dest MAC
-            compileMacHeader  (params, &eth, false, m_ipOptionalDestMAC || destIsMulticast);
-            compileVLANTags   (params, &eth);
+            compileMacHeader  (instruction, &eth, false, m_ipOptionalDestMAC || destIsMulticast);
+            compileVLANTags   (instruction, &eth);
         }
-        udppacket->setSourcePort(params.findParameter (PAR_UDP_SPORT.syntax)->asInt16());
-        udppacket->setDestinationPort(params.findParameter (PAR_UDP_DPORT.syntax)->asInt16());
+        udppacket->setSourcePort(instruction.getValue<int16_t> (&PAR_UDP_SPORT));
+        udppacket->setDestinationPort(instruction.getValue<int16_t> (&PAR_UDP_DPORT));
 
         size_t len = 0;
         const uint8_t* payload = nullptr;
-        cParameter* optionalPar = params.findParameter (PAR_UDP_PAYLOAD.syntax, true);
+        ProtocolParameter* optionalPar = instruction.find (&PAR_UDP_PAYLOAD, true);
         if (optionalPar)
             payload = compileEmbedded (optionalPar, false, len);
         udppacket->compile (payload, len);
 
-        optionalPar = params.findParameter (PAR_UDP_CHKSUM.syntax, true);
+        optionalPar = instruction.find (&PAR_UDP_CHKSUM, true);
         if (optionalPar)
             udppacket->setChecksum (optionalPar->asInt16());
     }
@@ -628,7 +633,7 @@ cLinkable* cInstructionParser::compileUDP (Protocol& instruction, bool noEthHead
     return udppacket;
 }
 
-
+#if 0
 cLinkable* cInstructionParser::compileVXLAN (Protocol& instruction, bool noEthHeader, bool isIPv6)
 {
     cVxlanPacket* vxlanpacket = new cVxlanPacket (isIPv6);
