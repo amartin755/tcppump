@@ -168,7 +168,7 @@ private:
         std::conditional_t<is_value_type_v<T>, T, T&>;
 
     template<typename T>
-    get_set_t<T> getRawValue()
+    get_set_t<T> getRawValue() const
     {
         if constexpr (std::is_integral_v<T>)
             return static_cast<T>(m_value.integer);
@@ -257,7 +257,7 @@ private:
             }
             else
             {
-                val.setRandom();
+                val.setRandom ();
             }
         }
     }
@@ -279,7 +279,7 @@ private:
         auto& val = this->getRawValue <std::vector<uint8_t>> ();
         val.resize (nextLen);
         cRandom::rand (
-            reinterpret_cast<void*>(val.data()),
+            reinterpret_cast<void*> (val.data()),
             static_cast<size_t> (nextLen));
     }
 

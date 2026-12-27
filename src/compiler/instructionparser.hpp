@@ -75,8 +75,8 @@ private:
     // protocol specific parsers
     cLinkable* compileRAW  (Protocol& instruction, bool noEthHeader);
     cLinkable* compileETH  (Protocol& instruction);
-#if 0
     cLinkable* compileARP  (Protocol& instruction, bool isProbe = false, bool isGratuitous = false);
+#if 0
     cLinkable* compileIP   (Protocol& instruction, bool noEthHeader, bool isIPv6);
     cLinkable* compileUDP  (Protocol& instruction, bool noEthHeader, bool isIPv6);
     cLinkable* compileVXLAN (Protocol& instruction, bool noEthHeader, bool isIPv6);

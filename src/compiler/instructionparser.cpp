@@ -83,7 +83,6 @@ void cInstructionParser::parse (Protocol& instruction, cResult& result, bool noE
         case PR_ETH.key:
             result.packets = compileETH (instruction);
             break;
-#if 0
         case PR_ARP.key:
             result.packets = compileARP (instruction);
             break;
@@ -93,6 +92,7 @@ void cInstructionParser::parse (Protocol& instruction, cResult& result, bool noE
         case PR_ARP_ANNOUNCE.key:
             result.packets = compileARP (instruction, false, true);
             break;
+#if 0
         case PR_IPV4.key:
             result.packets = compileIP (instruction, noEthHeader, false);
             break;
@@ -472,35 +472,34 @@ size_t cInstructionParser::compileVLANTags (Protocol& instruction, cEthernetPack
     return packet->getLength();
 }
 
-#if 0
+
 cLinkable* cInstructionParser::compileARP (Protocol& instruction, bool isProbe, bool isGratuitous)
 {
     cArpPacket*  arp = new cArpPacket;
     try
     {
-
         if (isProbe)
         {
-            arp->probe (cSettings::get().getMyMAC(), params.findParameter (PAR_IP4_DIP.syntax)->asIPv4());
+            arp->probe (cSettings::get().getMyMAC(), instruction.getValue<cIPv4> (&PAR_IP4_DIP));
         }
         else if (isGratuitous)
         {
-            arp->announce (cSettings::get().getMyMAC(), getParameterOrOwnIPv4 (params, PAR_IP4_DIP.syntax));
+            arp->announce (cSettings::get().getMyMAC(), getParameterOrOwnIPv4 (instruction, PAR_IP4_DIP));
         }
         else
         {
-            cMacAddress targetMac = params.findParameter (PAR_ETH_DMAC.syntax, cMacAddress ((unsigned)0))->asMac();
+            cMacAddress targetMac = instruction.getValueOrDefault<cMacAddress> (&PAR_ETH_DMAC, cMacAddress ());
 
-            arp->setAll (params.findParameter (PAR_ARP_OP.syntax, (uint32_t)1)->asInt16(),
-                         getParameterOrOwnMac (params, PAR_ETH_SMAC.syntax),
-                         getParameterOrOwnIPv4 (params, PAR_IP4_SIP.syntax),
+            arp->setAll (instruction.getValueOrDefault<int16_t> (&PAR_ARP_OP, 1),
+                         getParameterOrOwnMac (instruction, PAR_ETH_SMAC),
+                         getParameterOrOwnIPv4 (instruction, PAR_IP4_SIP),
                          targetMac,
-                         params.findParameter (PAR_IP4_DIP.syntax)->asIPv4()
+                         instruction.getValue<cIPv4> (&PAR_IP4_DIP)
                         );
         }
 
         // compile VLAN tags
-        compileVLANTags (params, arp);
+        compileVLANTags (instruction, arp);
     }
     catch (...)
     {
@@ -512,7 +511,7 @@ cLinkable* cInstructionParser::compileARP (Protocol& instruction, bool isProbe, 
     return arp;
 }
 
-
+#if 0
 // returns true, if destination IP address is a multicast address
 bool cInstructionParser::parseIPv4Params (Protocol& instruction, cIPPacket* packet, bool noDestinationIP)
 {
