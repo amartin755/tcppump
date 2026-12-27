@@ -1072,6 +1072,12 @@ testcases:
     expected_output: >-
       1122334455668023456789ab08004500001c0000000040111234010203040a141e280000ffff0008d39c
 
+  - name: udp-27--ok
+    input:
+      - 'udp(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=0, dport=0xffff, payload=<raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344)>)'
+    expected_output: >-
+      1122334455668023456789ab0800450000250000000040114e87010203040a141e280000ffff0011d1ff551234341211223344
+
   - name: udp6-1--nok
     input:
       - 'udp6(dip=10:20:30:40::1, dmac=11:22:33:44:55:66, fl=0x12345, ttl=65, dscp=0x12, ecn=1, sport=1, dport=2, hchksum=0x1234)'
@@ -5087,3 +5093,122 @@ testcases:
       - lldp(pn-mrp-ic-domain-id=0x300, pn-mrp-ic-role=2, pn-mrp-ic-mic-pos=1)
     expected_output: >-
       0180c200000e8023456789ab88cc0207048023456789ab0407038023456789ab06020078fe0a000ecf080300000200010000
+
+  - name: gre-1--nok
+    input:
+      - gre()
+    expected_output: '4:5: error: Missing parameter ''dip'''
+
+  - name: gre-2--nok
+    input:
+      - 'gre(dip=10.20.30.40)'
+    expected_output: '4:20: error: Missing parameter ''dmac'''
+
+  - name: gre-3--nok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66)'
+    expected_output: '4:44: error: Missing parameter ''protocol'''
+
+  - name: gre-4--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0x800)'
+    expected_output: >-
+      1122334455668023456789ab08004500001800000000402f4e76010203040a141e2800000800
+
+  - name: gre-5--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0)'
+    expected_output: >-
+      1122334455668023456789ab08004500001800000000402f4e76010203040a141e2800000000
+
+  - name: gre-6--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff)'
+    expected_output: >-
+      1122334455668023456789ab08004500001800000000402f4e76010203040a141e280000ffff
+
+  - name: gre-7--nok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0x10000)'
+    expected_output: '55:61: error: Range of parameter violated'
+
+  - name: gre-8--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0)'
+    expected_output: >-
+      1122334455668023456789ab08004500001c00000000402f4e72010203040a141e281000ffff00000000
+
+  - name: gre-9--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678)'
+    expected_output: >-
+      1122334455668023456789ab08004500001c00000000402f4e72010203040a141e281000ffff12345678
+
+  - name: gre-10--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0xffffffff)'
+    expected_output: >-
+      1122334455668023456789ab08004500001c00000000402f4e72010203040a141e281000ffffffffffff
+
+  - name: gre-11--nok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x100000000)'
+    expected_output: '67:77: error: Range of parameter violated'
+
+  - name: gre-12--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0)'
+    expected_output: >-
+      1122334455668023456789ab08004500002000000000402f4e6e010203040a141e283000ffff0000000012345678
+
+  - name: gre-13--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321)'
+    expected_output: >-
+      1122334455668023456789ab08004500002000000000402f4e6e010203040a141e283000ffff8765432112345678
+
+  - name: gre-14--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0xffffffff)'
+    expected_output: >-
+      1122334455668023456789ab08004500002000000000402f4e6e010203040a141e283000ffffffffffff12345678
+
+  - name: gre-15--nok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x100000000)'
+    expected_output: '83:93: error: Range of parameter violated'
+
+  - name: gre-16--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0)'
+    expected_output: >-
+      1122334455668023456789ab08004500002400000000402f4e6a010203040a141e28b000ffff1ccc00008765432112345678
+
+  - name: gre-17--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0x1234)'
+    expected_output: >-
+      1122334455668023456789ab08004500002400000000402f4e6a010203040a141e28b000ffff123400008765432112345678
+
+  - name: gre-18--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0xffff)'
+    expected_output: >-
+      1122334455668023456789ab08004500002400000000402f4e6a010203040a141e28b000ffffffff00008765432112345678
+
+  - name: gre-19--nok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0x10000)'
+    expected_output: '102:108: error: Range of parameter violated'
+
+  - name: gre-20--ok
+    input:
+      - 'gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0, payload=*)'
+    expected_output: >-
+      1122334455668023456789ab08004500004400000000402f4e4a010203040a141e28b000ffff2bcb00008765432112345678000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+
+  - name: gre-21--ok
+    input:
+      - 'gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=*)>)'
+    expected_output: >-
+      1223343444448023456789ab08004500005400000000402f4e3a010203040a141e28000008004500003c0000000040116ca0020304050304050604d209290028f290000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
