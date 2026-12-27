@@ -296,6 +296,7 @@ const uint8_t* cMD5::calc(const void *data, size_t size)
 }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 void cMD5::unitTest ()
 {
     cMD5 obj;
@@ -303,4 +304,5 @@ void cMD5::unitTest ()
     uint8_t expected[] = {0xb1,0x0a,0x8d,0xb1,0x64,0xe0,0x75,0x41,0x05,0xb7,0xa9,0x9b,0xe7,0x2e,0x3f,0xe5};
     BUG_ON (memcmp (obj.calc (data, sizeof(data)-1), expected, sizeof (expected)));
 }
+// GCOVR_EXCL_STOP
 #endif

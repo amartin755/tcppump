@@ -377,6 +377,7 @@ void cIPPacket::addRouterAlertOption ()
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 
 void cIPPacket::unitTest ()
@@ -495,4 +496,5 @@ void cIPPacket::unitTest ()
         BUG_ON (std::memcmp (obj.m_packetsAsArray[0]->getPayload(), payload, sizeof (payload)));
     }
 }
+// GCOVR_EXCL_STOP
 #endif

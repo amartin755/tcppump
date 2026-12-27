@@ -97,8 +97,10 @@ private:
     }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 public:
     static void unitTest ();
+// GCOVR_EXCL_STOP
 #endif
 };
 

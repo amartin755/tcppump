@@ -613,6 +613,7 @@ const char* cParameterList::parseParameters (const char* parameters, bool ignore
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 void cParameterList::unitTest ()
 {
@@ -1336,4 +1337,5 @@ void cParameterList::unitTest ()
 
     // TODO fuzzing
 }
+// GCOVR_EXCL_STOP
 #endif

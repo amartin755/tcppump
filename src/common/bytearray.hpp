@@ -169,6 +169,7 @@ private:
     bool     m_extData;  // true, if m_data is not managed within this class
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 public:
     static void unitTest ()
     {
@@ -316,6 +317,7 @@ public:
 #endif
         }
     }
+// GCOVR_EXCL_STOP
 #endif
 
 };

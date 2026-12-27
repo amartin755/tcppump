@@ -140,6 +140,7 @@ bool cParseHelper::range (const char* p, size_t len, int base, uint64_t& begin, 
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 
 #include "console.hpp"
 
@@ -510,4 +511,5 @@ void cParseHelper::unitTest ()
 
     // TODO much more detailed tests
 }
+// GCOVR_EXCL_STOP
 #endif

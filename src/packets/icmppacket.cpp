@@ -124,10 +124,12 @@ const uint8_t* cIcmpPacket::compileGenericInetHeader (size_t& len)
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 
 void cIcmpPacket::unitTest ()
 {
     Console::PrintDebug("-- " __FILE__ " --\n");
 }
+// GCOVR_EXCL_STOP
 #endif

@@ -231,6 +231,7 @@ public:
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
     static void unitTest ()
     {
         BUG_IF_NOT (!isValidString(""));
@@ -266,6 +267,7 @@ public:
         BUG_ON (b.m_mac[5] != 0xee && b.m_mac[5] != 0xef);
         BUG_ON (b.set ("00:*[aa-100]:02:*[cc-cd]:04:*[ee-ef]"));
     }
+// GCOVR_EXCL_STOP
 #endif
 
 private:

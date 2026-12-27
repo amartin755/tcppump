@@ -149,6 +149,7 @@ private:
     }m_uuid;
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 public:
     static void unitTest ()
     {
@@ -159,6 +160,7 @@ public:
         BUG_ON (std::memcmp (uuid.asArray (), uuidArray, sizeof (uuidArray)));
         BUG_ON (uuid.asString() != uuidString);
     }
+// GCOVR_EXCL_STOP
 #endif
 
 };

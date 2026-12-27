@@ -134,6 +134,7 @@ uint64_t cRandom::sequence (void)
 }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 void cRandom::unitTest ()
 {
@@ -187,4 +188,5 @@ void cRandom::unitTest ()
         }
     }
 }
+// GCOVR_EXCL_STOP
 #endif

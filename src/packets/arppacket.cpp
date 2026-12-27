@@ -70,10 +70,12 @@ void cArpPacket::setAll (uint16_t opcode, const cMacAddress& srcMac, const cIPv4
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 void cArpPacket::unitTest ()
 {
     Console::PrintDebug("-- " __FILE__ " --\n");
 
 }
+// GCOVR_EXCL_STOP
 #endif

@@ -25,7 +25,9 @@
 
 #include "timeval.h" // struct timeval
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "bug.hpp"
+// GCOVR_EXCL_STOP
 #endif
 
 class cTimeval
@@ -154,6 +156,7 @@ private:
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 public:
     static void unitTest ()
     {
@@ -208,6 +211,7 @@ public:
         BUG_IF_NOT (cTimeval(1) > cTimeval(0));
         BUG_IF_NOT (cTimeval(10).mul(1.5) == cTimeval(15));
     }
+// GCOVR_EXCL_STOP
 #endif
 };
 

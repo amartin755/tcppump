@@ -142,7 +142,9 @@ public:
     }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
         static void unitTest ();
+// GCOVR_EXCL_STOP
 #endif
 
 };

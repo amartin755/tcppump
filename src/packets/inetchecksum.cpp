@@ -50,6 +50,7 @@ uint16_t cInetChecksum::rfc1071 (const void* p, size_t len, const void* p2, size
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 void cInetChecksum::unitTest ()
 {
@@ -100,4 +101,5 @@ void cInetChecksum::unitTest ()
         BUG_IF_NOT (cInetChecksum::rfc1071 (ipheader, sizeof (ipheader), udpheadr, sizeof (udpheadr), payload+1, std::strlen(payload+1)) == 0xe023);
     }
 }
+// GCOVR_EXCL_STOP
 #endif

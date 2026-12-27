@@ -194,6 +194,7 @@ void cPcapFileIO::printError (const char* err)
 }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include <cstring>
 #include <cstdlib>
 #include "parsehelper.hpp"
@@ -296,5 +297,6 @@ void cPcapFileIO::unitTest (const char* path)
     // - read contents and write to new pcap file
     // - both files have to be identical
 }
+// GCOVR_EXCL_STOP
 #endif /* WITH_UNITTESTS */
 
