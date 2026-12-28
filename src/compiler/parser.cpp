@@ -434,15 +434,24 @@ ProtocolParameter::ProtocolParameter (const char* name, size_t nameLen, const ch
     if (m_type == Type::Invalid && m_syntax->type & Type::Nested)
     {
         typeCnt--;
-        if (*m_strValue == '<')
+        if (m_strValueLen >= 2 && *m_strValue == '<' && *(m_strValue + m_strValueLen - 1) == '>')
         {
-            m_value.pNested = new Protocol (m_strValue, true);         //TODO
+            // remove <>
+            m_strValueLen -= 2;
+            m_strValue++;
+
+            m_value.pNested = new Protocol (m_strValue, true);
             m_type = Type::Nested;
         }
     }
     if (m_type == Type::Invalid && m_syntax->type & Type::Bytestream)
     {
-        // "lkdjl" 012345 * *[10-20] *10 == *[10-10]
+        // possible syntax variants
+        // - quoted string: "lkdjl" 
+        // - hexstream: 012345
+        // - random stream with fixed length 32: * 
+        // - random stream with random length within range: *[10-20] 
+        // - random stream with fixed length: *10 (this is a shortcut for *[10-10])
         typeCnt--;
         size_t len = 0;
         const size_t min = static_cast<size_t>(m_syntax->min ? std::strtoull (m_syntax->min, nullptr, 0) : 0);
