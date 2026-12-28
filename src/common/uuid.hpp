@@ -199,6 +199,7 @@ private:
     }m_uuid;
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 public:
     static void unitTest ()
     {
@@ -252,6 +253,7 @@ public:
         }
         
     }
+// GCOVR_EXCL_STOP
 #endif
 
 };

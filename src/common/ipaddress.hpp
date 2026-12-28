@@ -164,6 +164,7 @@ public:
     }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
     static void unitTest ()
     {
         BUG_IF_NOT (cIPv4() == cIPv4("0.0.0.0"));
@@ -227,6 +228,7 @@ public:
             BUG_ON (x.getAsArray()[3] != 40);
         }
     }
+// GCOVR_EXCL_STOP
 #endif
 
 
@@ -397,6 +399,7 @@ public:
     }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
     static void unitTest ()
     {
         BUG_IF_NOT (cIPv6() == cIPv6("::"));
@@ -508,6 +511,7 @@ public:
         }
 
     }
+// GCOVR_EXCL_STOP
 #endif
 
 

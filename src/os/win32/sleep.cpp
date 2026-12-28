@@ -23,7 +23,9 @@
 
 #include "timeval.hpp"
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
+// GCOVR_EXCL_STOP
 #endif
 
 namespace tcppump
@@ -96,6 +98,7 @@ void Sleep (const cTimeval& t)
 }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 
 
 
@@ -134,6 +137,7 @@ void SleepUnitTest ()
     measure (20000);
 }
 
+// GCOVR_EXCL_STOP
 #endif
 
 }

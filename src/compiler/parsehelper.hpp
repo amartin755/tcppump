@@ -57,6 +57,7 @@ public:
     static const char* nextTokenStart (const char* p, bool isAlpha, bool isDigit, const char* accept);
     static const char* nextTokenEnd (const char* p, bool isAlpha, bool isDigit, const char* accept);
     static const char* nextCharIgnoreWhitspaces (const char* p, char c);
+    static const char* nextOneOf (const char* p, const char* accept);
     static int isOneOf (char c, const char* accept);
     static uint8_t* hexStringToBin (const char* hexString, size_t hexStringLen, size_t& binLength);
     static std::vector<uint8_t>* hexStringToBin(const char* hexString, size_t hexStringLen);
@@ -148,7 +149,9 @@ public:
     static std::vector<std::string_view> tokenize(const char* data, std::size_t length, char delimiter);
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
         static void unitTest ();
+// GCOVR_EXCL_STOP
 #endif
 
 };

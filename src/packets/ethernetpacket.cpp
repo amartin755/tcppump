@@ -306,6 +306,7 @@ void cEthernetPacket::updatePayloadAt (unsigned offset, const void* payload, siz
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 
 void cEthernetPacket::unitTest ()
@@ -586,4 +587,5 @@ void cEthernetPacket::unitTest ()
     }
     BUG_IF_NOT (catched);
 }
+// GCOVR_EXCL_STOP
 #endif

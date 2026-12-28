@@ -1264,6 +1264,7 @@ void cInstructionParser::printProtocolList (const char* proto)
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 
 struct testcase_t
 {
@@ -1793,4 +1794,5 @@ void cInstructionParser::unitTest ()
     }
 #endif
 }
+// GCOVR_EXCL_STOP
 #endif /*WITH_UNITTESTS*/

@@ -163,10 +163,12 @@ uint16_t cTcpPacket::calcChecksum (const uint8_t* payload, size_t len) const
 }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 
 void cTcpPacket::unitTest ()
 {
     Console::PrintDebug("-- " __FILE__ " --\n");
 }
+// GCOVR_EXCL_STOP
 #endif

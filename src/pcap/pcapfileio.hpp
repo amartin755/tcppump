@@ -32,7 +32,9 @@ public:
     cPcapFileIO ();
     ~cPcapFileIO ();
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
     static void unitTest (const char* path);
+// GCOVR_EXCL_STOP
 #endif
 
     bool open (const char* path, bool write = false);

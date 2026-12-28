@@ -28,7 +28,9 @@ namespace tcppump
     extern void Sleep (const cTimeval &t);
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
     void SleepUnitTest (void);
+// GCOVR_EXCL_STOP
 #endif
 }
 #endif /* SLEEP_HPP_ */

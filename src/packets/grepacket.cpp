@@ -95,10 +95,12 @@ void cGrePacket::setChecksum (uint16_t chk)
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 
 void cGrePacket::unitTest ()
 {
     Console::PrintDebug("-- " __FILE__ " --\n");
 }
+// GCOVR_EXCL_STOP
 #endif

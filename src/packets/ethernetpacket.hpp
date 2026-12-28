@@ -93,7 +93,9 @@ public:
     static const size_t   MAX_DOUBLE_TAGGED_PACKET = MAX_TAGGED_PACKET + 4;
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
     static void unitTest ();
+// GCOVR_EXCL_STOP
 #endif
 
 protected:

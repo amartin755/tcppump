@@ -97,7 +97,7 @@ gre(dmac=12:23:34:34:44:44, dip=1.2.3.4, protocol=1234)
 
 same GRE packet with embedded udp packet
 ```
-gre(dmac=12:23:34:34:44:44, dip=1.2.3.4, protocol=1234, payload=<udp(dmac=12:23:34:34:44:44, dip=1.2.3.4, sport=1234, dport=2345, payload=*)>)
+gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=*)>)
 ```
 
 full blown GRE packet with random payload and automatic calculated checksum

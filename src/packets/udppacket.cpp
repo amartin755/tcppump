@@ -93,10 +93,12 @@ uint16_t cUdpPacket::calcChecksum (const uint8_t* payload, size_t len) const
 }
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 
 void cUdpPacket::unitTest ()
 {
     Console::PrintDebug("-- " __FILE__ " --\n");
 }
+// GCOVR_EXCL_STOP
 #endif

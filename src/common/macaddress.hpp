@@ -201,6 +201,7 @@ public:
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
     static void unitTest ()
     {
         uint8_t a[] = {1,2,3,4,5,6};
@@ -235,6 +236,7 @@ public:
         BUG_ON (!b.set ("0:1:2:3:4:5"));
         BUG_ON (b.m_mac[0] != 0 || b.m_mac[1] != 1 || b.m_mac[2] != 2 || b.m_mac[3] != 3 || b.m_mac[4] != 4 || b.m_mac[5] != 5);
     }
+// GCOVR_EXCL_STOP
 #endif
 
 private:

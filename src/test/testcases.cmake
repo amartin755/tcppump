@@ -611,6 +611,10 @@ add_test(NAME "udp-26--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2
 set_tests_properties("udp-26--ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("udp-26--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500001c0000000040111234010203040a141e280000ffff0008d39c")
 
+add_test(NAME "udp-27--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "udp(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=0, dport=0xffff, payload=<raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344)>)")
+set_tests_properties("udp-27--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("udp-27--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000250000000040114e87010203040a141e280000ffff0011d1ff551234341211223344")
+
 add_test(NAME "udp6-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "udp6(dip=10:20:30:40::1, dmac=11:22:33:44:55:66, fl=0x12345, ttl=65, dscp=0x12, ecn=1, sport=1, dport=2, hchksum=0x1234)")
 set_tests_properties("udp6-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("udp6-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "106:112: error: Unexpected parameter")
@@ -3179,3 +3183,95 @@ set_tests_properties("lldp-pn-mrpic-status-11-nok" PROPERTIES PASS_REGULAR_EXPRE
 add_test(NAME "lldp-pn-mrpic-status-12-ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "lldp(pn-mrp-ic-domain-id=0x300, pn-mrp-ic-role=2, pn-mrp-ic-mic-pos=1)")
 set_tests_properties("lldp-pn-mrpic-status-12-ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("lldp-pn-mrpic-status-12-ok" PROPERTIES PASS_REGULAR_EXPRESSION "0180c200000e8023456789ab88cc0207048023456789ab0407038023456789ab06020078fe0a000ecf080300000200010000")
+
+add_test(NAME "gre-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre()")
+set_tests_properties("gre-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:5: error: Missing parameter 'dip'")
+
+add_test(NAME "gre-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40)")
+set_tests_properties("gre-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:20: error: Missing parameter 'dmac'")
+
+add_test(NAME "gre-3--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66)")
+set_tests_properties("gre-3--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-3--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:44: error: Missing parameter 'protocol'")
+
+add_test(NAME "gre-4--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0x800)")
+set_tests_properties("gre-4--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-4--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500001800000000402f4e76010203040a141e2800000800")
+
+add_test(NAME "gre-5--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0)")
+set_tests_properties("gre-5--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-5--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500001800000000402f4e76010203040a141e2800000000")
+
+add_test(NAME "gre-6--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff)")
+set_tests_properties("gre-6--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-6--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500001800000000402f4e76010203040a141e280000ffff")
+
+add_test(NAME "gre-7--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0x10000)")
+set_tests_properties("gre-7--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-7--nok" PROPERTIES PASS_REGULAR_EXPRESSION "55:61: error: Range of parameter violated")
+
+add_test(NAME "gre-8--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0)")
+set_tests_properties("gre-8--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-8--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500001c00000000402f4e72010203040a141e281000ffff00000000")
+
+add_test(NAME "gre-9--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678)")
+set_tests_properties("gre-9--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-9--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500001c00000000402f4e72010203040a141e281000ffff12345678")
+
+add_test(NAME "gre-10--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0xffffffff)")
+set_tests_properties("gre-10--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-10--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500001c00000000402f4e72010203040a141e281000ffffffffffff")
+
+add_test(NAME "gre-11--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x100000000)")
+set_tests_properties("gre-11--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "67:77: error: Range of parameter violated")
+
+add_test(NAME "gre-12--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0)")
+set_tests_properties("gre-12--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-12--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500002000000000402f4e6e010203040a141e283000ffff0000000012345678")
+
+add_test(NAME "gre-13--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321)")
+set_tests_properties("gre-13--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-13--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500002000000000402f4e6e010203040a141e283000ffff8765432112345678")
+
+add_test(NAME "gre-14--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0xffffffff)")
+set_tests_properties("gre-14--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-14--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500002000000000402f4e6e010203040a141e283000ffffffffffff12345678")
+
+add_test(NAME "gre-15--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x100000000)")
+set_tests_properties("gre-15--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-15--nok" PROPERTIES PASS_REGULAR_EXPRESSION "83:93: error: Range of parameter violated")
+
+add_test(NAME "gre-16--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0)")
+set_tests_properties("gre-16--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-16--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500002400000000402f4e6a010203040a141e28b000ffff1ccc00008765432112345678")
+
+add_test(NAME "gre-17--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0x1234)")
+set_tests_properties("gre-17--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-17--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500002400000000402f4e6a010203040a141e28b000ffff123400008765432112345678")
+
+add_test(NAME "gre-18--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0xffff)")
+set_tests_properties("gre-18--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-18--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500002400000000402f4e6a010203040a141e28b000ffffffff00008765432112345678")
+
+add_test(NAME "gre-19--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0x10000)")
+set_tests_properties("gre-19--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-19--nok" PROPERTIES PASS_REGULAR_EXPRESSION "102:108: error: Range of parameter violated")
+
+add_test(NAME "gre-20--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dip=10.20.30.40, dmac=11:22:33:44:55:66, protocol=0xffff, seq=0x12345678, key=0x87654321, chksum=0, payload=*)")
+set_tests_properties("gre-20--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-20--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500004400000000402f4e4a010203040a141e28b000ffff2bcb00008765432112345678000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+
+add_test(NAME "gre-21--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=*)>)")
+set_tests_properties("gre-21--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-21--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444448023456789ab08004500005400000000402f4e3a010203040a141e28000008004500003c0000000040116ca0020304050304050604d209290028f290000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+
+add_test(NAME "gre-22--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=<raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344)>)>)")
+set_tests_properties("gre-22--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-22--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444448023456789ab08004500004100000000402f4e4d010203040a141e288000080086330000450000250000000040116cb7020304050304050604d209290011e234551234341211223344")
+
+add_test(NAME "gre-23--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<gre(sip=1.1.1.1 , dip=2.2.2.2, protocol=0x0800, key=0x87654321, chksum=0, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=<raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344)>)>)>)")
+set_tests_properties("gre-23--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-23--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444448023456789ab08004500006100000000402f4e2d010203040a141e288000080077ff00004500004500000000402f74850101010102020202a00008009bac000087654321450000250000000040116cb7020304050304050604d209290011e234551234341211223344")

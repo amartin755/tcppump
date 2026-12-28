@@ -48,10 +48,12 @@ void cVxlanPacket::setVni (uint32_t vni)
 
 
 #ifdef WITH_UNITTESTS
+// GCOVR_EXCL_START
 #include "console.hpp"
 
 void cVxlanPacket::unitTest ()
 {
     Console::PrintDebug("-- " __FILE__ " --\n");
 }
+// GCOVR_EXCL_STOP
 #endif
