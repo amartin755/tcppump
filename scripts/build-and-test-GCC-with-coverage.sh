@@ -61,6 +61,7 @@ CTEST_STATUS=0
 ###############################################################################
 REPORT="$BUILDDIR/gcovr-report.html"
 gcovr \
+    --exclude-throw-branches \
     --root "$PROJROOT" \
     --object-directory "$BUILDDIR" \
     --exclude "$PROJROOT/libcmdline/" \

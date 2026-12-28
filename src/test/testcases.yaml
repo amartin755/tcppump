@@ -5224,3 +5224,92 @@ testcases:
       - 'gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<gre(sip=1.1.1.1 , dip=2.2.2.2, protocol=0x0800, key=0x87654321, chksum=0, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=<raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344)>)>)>)'
     expected_output: >-
       1223343444448023456789ab08004500006100000000402f4e2d010203040a141e288000080077ff00004500004500000000402f74850101010102020202a00008009bac000087654321450000250000000040116cb7020304050304050604d209290011e234551234341211223344
+
+  - name: vxlan-1--nok
+    input:
+      - vxlan()
+    expected_output: '6:7: error: Missing parameter ''dip'''
+
+  - name: vxlan-2--nok
+    input:
+      - 'vxlan(dip=10.20.30.40)'
+    expected_output: '6:22: error: Missing parameter ''dmac'''
+
+  - name: vxlan-3--nok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66)'
+    expected_output: '6:46: error: Missing parameter ''sport'''
+
+  - name: vxlan-4--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42)'
+    expected_output: >-
+      1122334455668023456789ab0800450000240000000040114e88010203040a141e28002a12b50010b8ad0800000000000000
+
+  - name: vxlan-5--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=0)'
+    expected_output: >-
+      1122334455668023456789ab0800450000240000000040114e88010203040a141e28000012b50010b8d70800000000000000
+
+  - name: vxlan-6--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=0xffff)'
+    expected_output: >-
+       1122334455668023456789ab0800450000240000000040114e88010203040a141e28ffff12b50010b8d70800000000000000
+
+  - name: vxlan-7--nok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=0x10000)'
+    expected_output: '4:60: error: Range of parameter violated'
+
+  - name: vxlan-8--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, dport=0)'
+    expected_output: >-
+      1122334455668023456789ab0800450000240000000040114e88010203040a141e28002a00000010cb620800000000000000
+
+  - name: vxlan-9--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, dport=0xffff)'
+    expected_output: >-
+      1122334455668023456789ab0800450000240000000040114e88010203040a141e28002affff0010cb620800000000000000
+
+  - name: vxlan-10--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, dport=43, vni=0)'
+    expected_output: >-
+      1122334455668023456789ab0800450000240000000040114e88010203040a141e28002a002b0010cb370800000000000000
+
+  - name: vxlan-11--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff)'
+    expected_output: >-
+      1122334455668023456789ab0800450000240000000040114e88010203040a141e28002a12b50010b9ac08000000ffffff00
+
+  - name: vxlan-12--nok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0x1000000)'
+    expected_output: '62:70: error: Range of parameter violated'
+
+  - name: vxlan-13--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=*)'
+    expected_output: >-
+      1122334455668023456789ab0800450000440000000040114e68010203040a141e28002a12b50030c86b08000000ffffff00000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+
+  - name: vxlan-14--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=*65499)'
+    expected_output: 'file://vxlan-14--ok.pcap'
+
+  - name: vxlan-15--nok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=*65500)'
+    expected_output: '1:1: error: Range of parameter violated' #FIXME
+
+  - name: vxlan-16--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<arp(op=2, dip=10.20.30.40, dmac=80:81:82:83:84:85, smac=90:91:92:93:94:95, sip=11.22.33.44)>)'
+    expected_output: >-
+      1122334455668023456789ab08004500004e0000000040114e5e010203040a141e28002a12b5003ad04208000000ffffff00808182838485909192939495080600010800060400029091929394950b16212c8081828384850a141e28

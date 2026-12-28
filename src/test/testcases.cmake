@@ -3275,3 +3275,69 @@ set_tests_properties("gre-22--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444
 add_test(NAME "gre-23--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<gre(sip=1.1.1.1 , dip=2.2.2.2, protocol=0x0800, key=0x87654321, chksum=0, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=<raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344)>)>)>)")
 set_tests_properties("gre-23--ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("gre-23--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444448023456789ab08004500006100000000402f4e2d010203040a141e288000080077ff00004500004500000000402f74850101010102020202a00008009bac000087654321450000250000000040116cb7020304050304050604d209290011e234551234341211223344")
+
+add_test(NAME "vxlan-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan()")
+set_tests_properties("vxlan-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "6:7: error: Missing parameter 'dip'")
+
+add_test(NAME "vxlan-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40)")
+set_tests_properties("vxlan-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "6:22: error: Missing parameter 'dmac'")
+
+add_test(NAME "vxlan-3--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66)")
+set_tests_properties("vxlan-3--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-3--nok" PROPERTIES PASS_REGULAR_EXPRESSION "6:46: error: Missing parameter 'sport'")
+
+add_test(NAME "vxlan-4--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42)")
+set_tests_properties("vxlan-4--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-4--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000240000000040114e88010203040a141e28002a12b50010b8ad0800000000000000")
+
+add_test(NAME "vxlan-5--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=0)")
+set_tests_properties("vxlan-5--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-5--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000240000000040114e88010203040a141e28000012b50010b8d70800000000000000")
+
+add_test(NAME "vxlan-6--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=0xffff)")
+set_tests_properties("vxlan-6--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-6--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000240000000040114e88010203040a141e28ffff12b50010b8d70800000000000000")
+
+add_test(NAME "vxlan-7--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=0x10000)")
+set_tests_properties("vxlan-7--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-7--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:60: error: Range of parameter violated")
+
+add_test(NAME "vxlan-8--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, dport=0)")
+set_tests_properties("vxlan-8--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-8--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000240000000040114e88010203040a141e28002a00000010cb620800000000000000")
+
+add_test(NAME "vxlan-9--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, dport=0xffff)")
+set_tests_properties("vxlan-9--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-9--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000240000000040114e88010203040a141e28002affff0010cb620800000000000000")
+
+add_test(NAME "vxlan-10--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, dport=43, vni=0)")
+set_tests_properties("vxlan-10--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-10--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000240000000040114e88010203040a141e28002a002b0010cb370800000000000000")
+
+add_test(NAME "vxlan-11--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff)")
+set_tests_properties("vxlan-11--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-11--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000240000000040114e88010203040a141e28002a12b50010b9ac08000000ffffff00")
+
+add_test(NAME "vxlan-12--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0x1000000)")
+set_tests_properties("vxlan-12--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-12--nok" PROPERTIES PASS_REGULAR_EXPRESSION "62:70: error: Range of parameter violated")
+
+add_test(NAME "vxlan-13--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=*)")
+set_tests_properties("vxlan-13--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-13--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000440000000040114e68010203040a141e28002a12b50030c86b08000000ffffff00000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+
+add_test(NAME "vxlan-14--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "pcap" "-w" "${TEST_TMP_DIR}/vxlan-14--ok.pcap" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=*65499)")
+set_tests_properties("vxlan-14--ok" PROPERTIES FIXTURES_REQUIRED setup)
+add_test(NAME "vxlan-14--ok-diff" COMMAND cmake -E compare_files "${TEST_TMP_DIR}/vxlan-14--ok.pcap" "${REF_FILES_DIR}/vxlan-14--ok.pcap")
+set_tests_properties("vxlan-14--ok" PROPERTIES FIXTURES_SETUP "vxlan-14--ok-setup")
+set_tests_properties("vxlan-14--ok-diff" PROPERTIES FIXTURES_REQUIRED "vxlan-14--ok-setup")
+
+add_test(NAME "vxlan-15--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=*65500)")
+set_tests_properties("vxlan-15--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-15--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: error: Range of parameter violated")
+
+add_test(NAME "vxlan-16--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<arp(op=2, dip=10.20.30.40, dmac=80:81:82:83:84:85, smac=90:91:92:93:94:95, sip=11.22.33.44)>)")
+set_tests_properties("vxlan-16--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-16--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500004e0000000040114e5e010203040a141e28002a12b5003ad04208000000ffffff00808182838485909192939495080600010800060400029091929394950b16212c8081828384850a141e28")
