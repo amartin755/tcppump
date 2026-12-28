@@ -63,6 +63,18 @@ const char* cParseHelper::nextCharIgnoreWhitspaces (const char* p, char c)
     return *p == c ? p : nullptr;
 }
 
+const char* cParseHelper::nextOneOf (const char* p, const char* accept)
+{
+    while (*p != '\0')
+    {
+        if (!isOneOf (*p, accept))
+            p++;
+        else
+            return p;
+    }
+    return nullptr;
+}
+
 int cParseHelper::isOneOf (char c, const char* accept)
 {
     BUG_ON (!accept);
@@ -244,6 +256,33 @@ void cParseHelper::unitTest ()
         const char* p;
         p = nextKeyStart (s);
         BUG_IF_NOT (!p);
+    }
+    {
+        const char s[] = "abc";
+        const char* p;
+        p = nextOneOf (s, "abc");
+        BUG_ON (p++ != &s[0]);
+        p = nextOneOf (p, "abc");
+        BUG_ON (p++ != &s[1]);
+        p = nextOneOf (p, "abc");
+        BUG_ON (p++ != &s[2]);
+    }
+    {
+        BUG_ON (nextOneOf ("", "") != nullptr);
+    }
+    {
+        BUG_ON (nextOneOf ("kjshue98ho-d,fhiz", "<") != nullptr);
+    }
+    {
+        const char s[] = "asllkmvlk908sulkXkdlkjsd09jl3YkdoiasdjlkZ";
+        const char* p;
+        p = nextOneOf (s, "XYZ");
+        BUG_ON (*p++ != 'X');
+        p = nextOneOf (p, "XYZ");
+        BUG_ON (*p++ != 'Y');
+        p = nextOneOf (p, "XYZ");
+        BUG_ON (*p++ != 'Z');
+        BUG_ON (nextOneOf (s, "J") != nullptr);
     }
 
     struct testcase_t

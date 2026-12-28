@@ -512,8 +512,6 @@ const char* cParameterList::parseParameters (const char* parameters, bool ignore
     static const char BOOLVALUE[] = "01";
     const char* p = parameters;
     cParameter v;
-    bool isString = false;
-    bool isEmbedded = false;
 
     list.clear ();
     used.clear ();
@@ -563,17 +561,31 @@ const char* cParameterList::parseParameters (const char* parameters, bool ignore
                 return p; // syntax error
             else
                 p = token;
-            isString   = *p == '"';
-            isEmbedded = *p == '<';
 
             // find end of value
-            if (isString || isEmbedded)
+            if (*p == '"')
             {
                 p++;
-                const char* end = std::strchr (p, isString ? '"' : '>');
+                const char* end = std::strchr (p, '"');
                 if (!end)
                     return p;
                 p = *end == '\0' ? end : end + 1;
+            }
+            else if (*p == '<')
+            {
+                p++;
+                unsigned int depth = 1;
+                while (depth > 0)
+                {
+                    const char* end = cParseHelper::nextOneOf (p, "><");
+                    if (!end)
+                        return p;
+                    if (*end == '>')
+                        depth--;
+                    else
+                        depth++;
+                    p = end + 1;
+                }
             }
             else
                 p = cParseHelper::nextValueEnd (p);

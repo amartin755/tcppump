@@ -3267,3 +3267,11 @@ set_tests_properties("gre-20--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455
 add_test(NAME "gre-21--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=*)>)")
 set_tests_properties("gre-21--ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("gre-21--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444448023456789ab08004500005400000000402f4e3a010203040a141e28000008004500003c0000000040116ca0020304050304050604d209290028f290000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+
+add_test(NAME "gre-22--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=<raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344)>)>)")
+set_tests_properties("gre-22--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-22--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444448023456789ab08004500004100000000402f4e4d010203040a141e288000080086330000450000250000000040116cb7020304050304050604d209290011e234551234341211223344")
+
+add_test(NAME "gre-23--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<gre(sip=1.1.1.1 , dip=2.2.2.2, protocol=0x0800, key=0x87654321, chksum=0, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=<raw(byte=0x55, be16=0x1234, le16=0x1234, be32=0x11223344)>)>)>)")
+set_tests_properties("gre-23--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-23--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444448023456789ab08004500006100000000402f4e2d010203040a141e288000080077ff00004500004500000000402f74850101010102020202a00008009bac000087654321450000250000000040116cb7020304050304050604d209290011e234551234341211223344")
