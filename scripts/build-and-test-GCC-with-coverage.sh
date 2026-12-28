@@ -67,7 +67,8 @@ gcovr \
     --exclude "$PROJROOT/src/test/" \
     --html-details "$REPORT" \
     --html-title "tcppump Coverage" \
-    --print-summary
+    --print-summary \
+    "$BUILDDIR"
 
 echo "Coverage report: $REPORT"
 exit "$CTEST_STATUS"
