@@ -5225,6 +5225,16 @@ testcases:
     expected_output: >-
       1223343444448023456789ab08004500006100000000402f4e2d010203040a141e288000080077ff00004500004500000000402f74850101010102020202a00008009bac000087654321450000250000000040116cb7020304050304050604d209290011e234551234341211223344
 
+  - name: gre-24--nok
+    input:
+      - 'gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<udp(dmac=11:22:33:44:55:66, sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=*)>)'
+    expected_output: '5:8: error: Unexpected parameter'
+
+  - name: gre-25--nok
+    input:
+      - 'gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<udp(sip=2.3.4.5, sport=1234, dport=2345, payload=*)>)'
+    expected_output: '4:53: error: Missing parameter ''dip''' #FIXME columns of main instruction, not the nested one
+
   - name: vxlan-1--nok
     input:
       - vxlan()
@@ -5306,10 +5316,26 @@ testcases:
   - name: vxlan-15--nok
     input:
       - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=*65500)'
-    expected_output: '1:1: error: Range of parameter violated' #FIXME
+    expected_output: '1:1: error: Range of parameter violated' #FIXME column numbers are wrong
 
   - name: vxlan-16--ok
     input:
       - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<arp(op=2, dip=10.20.30.40, dmac=80:81:82:83:84:85, smac=90:91:92:93:94:95, sip=11.22.33.44)>)'
     expected_output: >-
       1122334455668023456789ab08004500004e0000000040114e5e010203040a141e28002a12b5003ad04208000000ffffff00808182838485909192939495080600010800060400029091929394950b16212c8081828384850a141e28
+
+  - name: vxlan-17--ok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<arp(vid=42, op=2, dip=10.20.30.40, dmac=80:81:82:83:84:85, smac=90:91:92:93:94:95, sip=11.22.33.44)>)'
+    expected_output: >-
+      1122334455668023456789ab0800450000520000000040114e5a010203040a141e28002a12b5003e4f1008000000ffffff008081828384859091929394958100002a080600010800060400029091929394950b16212c8081828384850a141e28
+
+  - name: vxlan-18--nok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<eth()>)'
+    expected_output: '4:7: error: Missing parameter ''dmac''' #FIXME columns of main instruction, not the nested one
+
+  - name: vxlan-19--nok
+    input:
+      - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<eth(dmac=af:fe:af:fe:00:00)>)'
+    expected_output: '4:29: error: Missing parameter ''payload''' #FIXME columns of main instruction, not the nested one

@@ -3276,6 +3276,14 @@ add_test(NAME "gre-23--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2
 set_tests_properties("gre-23--ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("gre-23--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1223343444448023456789ab08004500006100000000402f4e2d010203040a141e288000080077ff00004500004500000000402f74850101010102020202a00008009bac000087654321450000250000000040116cb7020304050304050604d209290011e234551234341211223344")
 
+add_test(NAME "gre-24--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<udp(dmac=11:22:33:44:55:66, sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=*)>)")
+set_tests_properties("gre-24--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-24--nok" PROPERTIES PASS_REGULAR_EXPRESSION "5:8: error: Unexpected parameter")
+
+add_test(NAME "gre-25--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "gre(dmac=12:23:34:34:44:44, dip=10.20.30.40, protocol=0x0800, chksum=0, payload=<udp(sip=2.3.4.5, sport=1234, dport=2345, payload=*)>)")
+set_tests_properties("gre-25--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("gre-25--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:53: error: Missing parameter 'dip'")
+
 add_test(NAME "vxlan-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan()")
 set_tests_properties("vxlan-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("vxlan-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "6:7: error: Missing parameter 'dip'")
@@ -3341,3 +3349,15 @@ set_tests_properties("vxlan-15--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: er
 add_test(NAME "vxlan-16--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<arp(op=2, dip=10.20.30.40, dmac=80:81:82:83:84:85, smac=90:91:92:93:94:95, sip=11.22.33.44)>)")
 set_tests_properties("vxlan-16--ok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("vxlan-16--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500004e0000000040114e5e010203040a141e28002a12b5003ad04208000000ffffff00808182838485909192939495080600010800060400029091929394950b16212c8081828384850a141e28")
+
+add_test(NAME "vxlan-17--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<arp(vid=42, op=2, dip=10.20.30.40, dmac=80:81:82:83:84:85, smac=90:91:92:93:94:95, sip=11.22.33.44)>)")
+set_tests_properties("vxlan-17--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-17--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000520000000040114e5a010203040a141e28002a12b5003e4f1008000000ffffff008081828384859091929394958100002a080600010800060400029091929394950b16212c8081828384850a141e28")
+
+add_test(NAME "vxlan-18--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<eth()>)")
+set_tests_properties("vxlan-18--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-18--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:7: error: Missing parameter 'dmac'")
+
+add_test(NAME "vxlan-19--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<eth(dmac=af:fe:af:fe:00:00)>)")
+set_tests_properties("vxlan-19--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("vxlan-19--nok" PROPERTIES PASS_REGULAR_EXPRESSION "4:29: error: Missing parameter 'payload'")
