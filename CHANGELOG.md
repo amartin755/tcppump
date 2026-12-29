@@ -12,6 +12,8 @@ _UNRELEASED_, Andreas Martin <netnag@mailbox.org>
 - compiler: Fixed parse error reporting of multiline instructions
 - compiler: Fixed segmentation fault when multiple instructions are parsed and a later instruction contains a syntax error
 - compiler: Nested instructions are no longer detected as syntax error
+- raw ICMP: Fixed endianness of manually set checksum
+- raw ICMP: Allow packets without payload
 
 
 ## Removed

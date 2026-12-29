@@ -229,6 +229,8 @@ public:
     void setDestMac (const cMacAddress& dest);
     void compile (uint8_t protocol, const uint8_t* l4header, size_t l4headerLen, const uint8_t* payload, size_t payloadLen)
     {
+        BUG_ON ((!payload && payloadLen) || (payload && !payloadLen));
+
         if (m_isIPv6)
             v6compile (protocol, l4header, l4headerLen, payload, payloadLen);
         else

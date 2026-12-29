@@ -32,9 +32,6 @@ cIcmpPacket::cIcmpPacket ()
 
 void cIcmpPacket::compileRaw (uint8_t type, uint8_t code, const uint8_t* payload, size_t len)
 {
-    BUG_ON (!payload);
-    BUG_ON (!len);
-
     icmp_header_t header;
 
     header.type = type;
@@ -52,7 +49,7 @@ void cIcmpPacket::compileRaw (uint8_t type, uint8_t code, uint16_t checksum, con
     icmp_header_t header;
     header.type = type;
     header.code = code;
-    header.checksum = checksum;
+    header.checksum = htons(checksum);
 
     cIPPacket::updateL4Header((const uint8_t*)&header, sizeof (header));
 }
