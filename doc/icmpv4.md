@@ -149,6 +149,7 @@ Note: Optionally all [VLAN tag parameters](doc/ethernet.md) and optional [IPv4](
   - Meaning: ICMP payload (bytestream or embedded packet)
   - Type: Bytestream / embedded packet
   - Optional: yes
+  - Behavior: For `icmp-unreachable`, `icmp-src-quench`, `icmp-time-exceeded`, and `icmp-redirect`, an omitted payload is replaced by a default embedded IPv4/UDP header. The IPv4 source and destination addresses are copied from the ICMP packet, the protocol is UDP, TTL is 64, and the UDP ports are 42 and 4242.
   - Note: See `doc/PACKET_REFERENCE.md` for payload syntax options.
   - Example: `payload=12345678`
 

@@ -3447,3 +3447,87 @@ set_tests_properties("icmp-raw-19--ok" PROPERTIES PASS_REGULAR_EXPRESSION "11223
 add_test(NAME "icmp-raw-20--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*20, chksum=0x10000)")
 set_tests_properties("icmp-raw-20--nok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("icmp-raw-20--nok" PROPERTIES PASS_REGULAR_EXPRESSION "89:95: error: Range of parameter violated")
+
+add_test(NAME "icmp-unreachable-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable()")
+set_tests_properties("icmp-unreachable-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "17:18: error: Missing parameter 'dip'")
+
+add_test(NAME "icmp-unreachable-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable(dip=10.20.30.40)")
+set_tests_properties("icmp-unreachable-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "17:33: error: Missing parameter 'dmac'")
+
+add_test(NAME "icmp-unreachable-3--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66)")
+set_tests_properties("icmp-unreachable-3--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-3--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280300ec3b000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-unreachable-4--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0)")
+set_tests_properties("icmp-unreachable-4--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-4--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280300ec3b000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-unreachable-5--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=255)")
+set_tests_properties("icmp-unreachable-5--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-5--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e2803ffeb3c000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-unreachable-6--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=256)")
+set_tests_properties("icmp-unreachable-6--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-6--nok" PROPERTIES PASS_REGULAR_EXPRESSION "64:66: error: Range of parameter violated")
+
+add_test(NAME "icmp-unreachable-7--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42)")
+set_tests_properties("icmp-unreachable-7--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-7--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280342ebf9000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-unreachable-8--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*)")
+set_tests_properties("icmp-unreachable-8--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-8--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500003c0000000040014e80010203040a141e2803420bbd00000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+
+add_test(NAME "icmp-unreachable-9--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "pcap" "-w" "${TEST_TMP_DIR}/icmp-unreachable-9--ok.pcap" "icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65507)")
+set_tests_properties("icmp-unreachable-9--ok" PROPERTIES FIXTURES_REQUIRED setup)
+add_test(NAME "icmp-unreachable-9--ok-diff" COMMAND cmake -E compare_files "${TEST_TMP_DIR}/icmp-unreachable-9--ok.pcap" "${REF_FILES_DIR}/icmp-unreachable-9--ok.pcap")
+set_tests_properties("icmp-unreachable-9--ok" PROPERTIES FIXTURES_SETUP "icmp-unreachable-9--ok-setup")
+set_tests_properties("icmp-unreachable-9--ok-diff" PROPERTIES FIXTURES_REQUIRED "icmp-unreachable-9--ok-setup")
+
+add_test(NAME "icmp-unreachable-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65508)")
+set_tests_properties("icmp-unreachable-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-unreachable-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: error: Range of parameter violated")
+
+add_test(NAME "icmp-src-quench-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench()")
+set_tests_properties("icmp-src-quench-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "16:17: error: Missing parameter 'dip'")
+
+add_test(NAME "icmp-src-quench-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40)")
+set_tests_properties("icmp-src-quench-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "16:32: error: Missing parameter 'dmac'")
+
+add_test(NAME "icmp-src-quench-3--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66)")
+set_tests_properties("icmp-src-quench-3--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-3--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280400eb3b000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-src-quench-4--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0)")
+set_tests_properties("icmp-src-quench-4--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-4--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280400eb3b000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-src-quench-5--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=255)")
+set_tests_properties("icmp-src-quench-5--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-5--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e2804ffea3c000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-src-quench-6--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=256)")
+set_tests_properties("icmp-src-quench-6--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-6--nok" PROPERTIES PASS_REGULAR_EXPRESSION "63:65: error: Range of parameter violated")
+
+add_test(NAME "icmp-src-quench-7--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42)")
+set_tests_properties("icmp-src-quench-7--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-7--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280442eaf9000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-src-quench-8--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*)")
+set_tests_properties("icmp-src-quench-8--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-8--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500003c0000000040014e80010203040a141e2804420abd00000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+
+add_test(NAME "icmp-src-quench-9--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "pcap" "-w" "${TEST_TMP_DIR}/icmp-src-quench-9--ok.pcap" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65507)")
+set_tests_properties("icmp-src-quench-9--ok" PROPERTIES FIXTURES_REQUIRED setup)
+add_test(NAME "icmp-src-quench-9--ok-diff" COMMAND cmake -E compare_files "${TEST_TMP_DIR}/icmp-src-quench-9--ok.pcap" "${REF_FILES_DIR}/icmp-src-quench-9--ok.pcap")
+set_tests_properties("icmp-src-quench-9--ok" PROPERTIES FIXTURES_SETUP "icmp-src-quench-9--ok-setup")
+set_tests_properties("icmp-src-quench-9--ok-diff" PROPERTIES FIXTURES_REQUIRED "icmp-src-quench-9--ok-setup")
+
+add_test(NAME "icmp-src-quench-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65508)")
+set_tests_properties("icmp-src-quench-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-src-quench-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: error: Range of parameter violated")

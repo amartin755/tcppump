@@ -5455,3 +5455,113 @@ testcases:
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*20, chksum=0x10000)'
     expected_output: '89:95: error: Range of parameter violated'
+
+  - name: icmp-unreachable-1--nok
+    input:
+      - 'icmp-unreachable()'
+    expected_output: '17:18: error: Missing parameter ''dip'''
+
+  - name: icmp-unreachable-2--nok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40)'
+    expected_output: '17:33: error: Missing parameter ''dmac'''
+
+  - name: icmp-unreachable-3--ok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280300ec3b000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-unreachable-4--ok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280300ec3b000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-unreachable-5--ok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=255)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e2803ffeb3c000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-unreachable-6--nok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=256)'
+    expected_output: '64:66: error: Range of parameter violated'
+
+  - name: icmp-unreachable-7--ok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280342ebf9000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-unreachable-8--ok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*)'
+    expected_output: >-
+      1122334455668023456789ab08004500003c0000000040014e80010203040a141e2803420bbd00000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+
+  - name: icmp-unreachable-9--ok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65507)'
+    expected_output: 'file://icmp-unreachable-9--ok.pcap'
+
+  - name: icmp-unreachable-10--nok
+    input:
+      - 'icmp-unreachable(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65508)'
+    expected_output: '1:1: error: Range of parameter violated' #FIXME column numbers are wrong
+
+  - name: icmp-src-quench-1--nok
+    input:
+      - 'icmp-src-quench()'
+    expected_output: '16:17: error: Missing parameter ''dip'''
+
+  - name: icmp-src-quench-2--nok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40)'
+    expected_output: '16:32: error: Missing parameter ''dmac'''
+
+  - name: icmp-src-quench-3--ok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280400eb3b000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-src-quench-4--ok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280400eb3b000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-src-quench-5--ok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=255)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e2804ffea3c000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-src-quench-6--nok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=256)'
+    expected_output: '63:65: error: Range of parameter violated'
+
+  - name: icmp-src-quench-7--ok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280442eaf9000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-src-quench-8--ok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*)'
+    expected_output: >-
+      1122334455668023456789ab08004500003c0000000040014e80010203040a141e2804420abd00000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+
+  - name: icmp-src-quench-9--ok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65507)'
+    expected_output: 'file://icmp-src-quench-9--ok.pcap'
+
+  - name: icmp-src-quench-10--nok
+    input:
+      - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65508)'
+    expected_output: '1:1: error: Range of parameter violated' #FIXME column numbers are wrong
