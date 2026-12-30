@@ -5345,113 +5345,113 @@ testcases:
       - 'vxlan(dip=10.20.30.40, dmac=11:22:33:44:55:66, sport=42, vni=0xffffff, payload=<eth(dmac=af:fe:af:fe:00:00)>)'
     expected_output: '4:29: error: Missing parameter ''payload''' #FIXME columns of main instruction, not the nested one
 
-  - name: icmp-1--nok
+  - name: icmp-raw-1--nok
     input:
       - 'icmp()'
     expected_output: '5:6: error: Missing parameter ''dip'''
-  
-  - name: icmp-2--nok
+
+  - name: icmp-raw-2--nok
     input:
       - 'icmp(dip=10.20.30.40)'
     expected_output: '5:21: error: Missing parameter ''dmac'''
 
-  - name: icmp-3--nok
+  - name: icmp-raw-3--nok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66)'
     expected_output: '5:45: error: Missing parameter ''type'''
 
-  - name: icmp-4--nok
+  - name: icmp-raw-4--nok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0)'
     expected_output: '5:53: error: Missing parameter ''code'''
 
-  - name: icmp-5--ok
+  - name: icmp-raw-5--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0, code=0)'
     expected_output: >-
       1122334455668023456789ab0800450000180000000040014ea4010203040a141e280000ffff
 
-  - name: icmp-6--ok
+  - name: icmp-raw-6--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0)'
     expected_output: >-
       1122334455668023456789ab0800450000180000000040014ea4010203040a141e284200bdff
 
-  - name: icmp-7--ok
+  - name: icmp-raw-7--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0xff, code=0)'
     expected_output: >-
       1122334455668023456789ab0800450000180000000040014ea4010203040a141e28ff0000ff
 
-  - name: icmp-8--nok
+  - name: icmp-raw-8--nok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=256, code=0)'
     expected_output: '52:54: error: Range of parameter violated'
 
-  - name: icmp-9--ok
+  - name: icmp-raw-9--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0, code=0xff)'
     expected_output: >-
       1122334455668023456789ab0800450000180000000040014ea4010203040a141e2800ffff00
 
-  - name: icmp-10--ok
+  - name: icmp-raw-10--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0, code=0x42)'
     expected_output: >-
       1122334455668023456789ab0800450000180000000040014ea4010203040a141e280042ffbd
 
-  - name: icmp-11--nok
+  - name: icmp-raw-11--nok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0, code=0x100)'
     expected_output: '60:64: error: Range of parameter violated'
 
-  - name: icmp-12--ok
+  - name: icmp-raw-12--ok
     input:
       - 'icmp(dip=224.0.0.0, type=0, code=0)'
     expected_output: >-
       01005e0000008023456789ab08004500001800000000400196df01020304e00000000000ffff
 
-  - name: icmp-13--ok
+  - name: icmp-raw-13--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*20)'
     expected_output: >-
       1122334455668023456789ab08004500002c0000000040014e90010203040a141e2842436358000102030405060708090a0b0c0d0e0f10111213
 
-  - name: icmp-14--ok
+  - name: icmp-raw-14--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=00)'
     expected_output: >-
       1122334455668023456789ab0800450000190000000040014ea3010203040a141e284243bdbc00
 
-  - name: icmp-15--ok
+  - name: icmp-raw-15--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*65511)'
-    expected_output: 'file://icmp-15--ok.pcap'
+    expected_output: 'file://icmp-raw-15--ok.pcap'
 
-  - name: icmp-16--nok
+  - name: icmp-raw-16--nok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*65512)'
     expected_output: '1:1: error: Range of parameter violated' #FIXME column numbers are wrong
 
-  - name: icmp-17--ok
+  - name: icmp-raw-17--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*20, chksum=0)'
     expected_output: >-
       1122334455668023456789ab08004500002c0000000040014e90010203040a141e2842430000000102030405060708090a0b0c0d0e0f10111213
 
-  - name: icmp-18--ok
+  - name: icmp-raw-18--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*20, chksum=0xffff)'
     expected_output: >-
       1122334455668023456789ab08004500002c0000000040014e90010203040a141e284243ffff000102030405060708090a0b0c0d0e0f10111213
 
-  - name: icmp-19--ok
+  - name: icmp-raw-19--ok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*20, chksum=0x1001)'
     expected_output: >-
       1122334455668023456789ab08004500002c0000000040014e90010203040a141e2842431001000102030405060708090a0b0c0d0e0f10111213
 
-  - name: icmp-20--nok
+  - name: icmp-raw-20--nok
     input:
       - 'icmp(dip=10.20.30.40, dmac=11:22:33:44:55:66, type=0x42, code=0x43, payload=*20, chksum=0x10000)'
     expected_output: '89:95: error: Range of parameter violated'
