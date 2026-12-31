@@ -5565,3 +5565,124 @@ testcases:
     input:
       - 'icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65508)'
     expected_output: '1:1: error: Range of parameter violated' #FIXME column numbers are wrong
+
+  - name: icmp-time-exceeded-1--nok
+    input:
+      - 'icmp-time-exceeded()'
+    expected_output: '19:20: error: Missing parameter ''dip'''
+
+  - name: icmp-time-exceeded-2--nok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40)'
+    expected_output: '19:35: error: Missing parameter ''dmac'''
+
+  - name: icmp-time-exceeded-3--ok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280b00e43b000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-time-exceeded-4--ok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280b00e43b000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-time-exceeded-5--ok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=255)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280bffe33c000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-time-exceeded-6--nok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=256)'
+    expected_output: '66:68: error: Range of parameter violated'
+
+  - name: icmp-time-exceeded-7--ok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280b42e3f9000000004500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-time-exceeded-8--ok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*)'
+    expected_output: >-
+      1122334455668023456789ab08004500003c0000000040014e80010203040a141e280b4203bd00000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+
+  - name: icmp-time-exceeded-9--ok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65507)'
+    expected_output: 'file://icmp-time-exceeded-9--ok.pcap'
+
+  - name: icmp-time-exceeded-10--nok
+    input:
+      - 'icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65508)'
+    expected_output: '1:1: error: Range of parameter violated' #FIXME column numbers are wrong
+
+  - name: icmp-redirect-1--nok
+    input:
+      - 'icmp-redirect()'
+    expected_output: '14:15: error: Missing parameter ''dip'''
+
+  - name: icmp-redirect-2--nok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40)'
+    expected_output: '14:30: error: Missing parameter ''dmac'''
+
+  - name: icmp-redirect-3--nok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66)'
+    expected_output: '14:54: error: Missing parameter ''gw'''
+
+  - name: icmp-redirect-4--ok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280500e437040302014500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-redirect-5--ok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280500e437040302014500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-redirect-6--ok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0x42)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e280542e3f5040302014500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-redirect-7--ok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff)'
+    expected_output: >-
+      1122334455668023456789ab0800450000380000000040014e84010203040a141e2805ffe338040302014500001c0000000040114e90010203040a141e28002a109200080000
+
+  - name: icmp-redirect-8--nok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0x100)'
+    expected_output: '73:77: error: Range of parameter violated'
+
+  - name: icmp-redirect-9--ok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff, payload=*)'
+    expected_output: >-
+      1122334455668023456789ab08004500003c0000000040014e80010203040a141e2805ff02fc04030201000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+
+  - name: icmp-redirect-10--ok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff, payload=*65507)'
+    expected_output: 'file://icmp-redirect-10--ok.pcap'
+
+  - name: icmp-redirect-11--nok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff, payload=*65508)'
+    expected_output: '1:1: error: Range of parameter violated' #FIXME column numbers are wrong
+
+  - name: icmp-redirect-12--ok
+    input:
+      - 'icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=*)>)'
+    expected_output: >-
+      1122334455668023456789ab0800450000580000000040014e64010203040a141e2805ff0248040302014500003c0000000040116ca0020304050304050604d209290028f290000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f

@@ -3531,3 +3531,95 @@ set_tests_properties("icmp-src-quench-9--ok-diff" PROPERTIES FIXTURES_REQUIRED "
 add_test(NAME "icmp-src-quench-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-src-quench(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65508)")
 set_tests_properties("icmp-src-quench-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
 set_tests_properties("icmp-src-quench-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: error: Range of parameter violated")
+
+add_test(NAME "icmp-time-exceeded-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded()")
+set_tests_properties("icmp-time-exceeded-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "19:20: error: Missing parameter 'dip'")
+
+add_test(NAME "icmp-time-exceeded-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded(dip=10.20.30.40)")
+set_tests_properties("icmp-time-exceeded-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "19:35: error: Missing parameter 'dmac'")
+
+add_test(NAME "icmp-time-exceeded-3--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66)")
+set_tests_properties("icmp-time-exceeded-3--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-3--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280b00e43b000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-time-exceeded-4--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0)")
+set_tests_properties("icmp-time-exceeded-4--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-4--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280b00e43b000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-time-exceeded-5--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=255)")
+set_tests_properties("icmp-time-exceeded-5--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-5--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280bffe33c000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-time-exceeded-6--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=256)")
+set_tests_properties("icmp-time-exceeded-6--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-6--nok" PROPERTIES PASS_REGULAR_EXPRESSION "66:68: error: Range of parameter violated")
+
+add_test(NAME "icmp-time-exceeded-7--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42)")
+set_tests_properties("icmp-time-exceeded-7--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-7--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280b42e3f9000000004500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-time-exceeded-8--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*)")
+set_tests_properties("icmp-time-exceeded-8--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-8--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500003c0000000040014e80010203040a141e280b4203bd00000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+
+add_test(NAME "icmp-time-exceeded-9--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "pcap" "-w" "${TEST_TMP_DIR}/icmp-time-exceeded-9--ok.pcap" "icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65507)")
+set_tests_properties("icmp-time-exceeded-9--ok" PROPERTIES FIXTURES_REQUIRED setup)
+add_test(NAME "icmp-time-exceeded-9--ok-diff" COMMAND cmake -E compare_files "${TEST_TMP_DIR}/icmp-time-exceeded-9--ok.pcap" "${REF_FILES_DIR}/icmp-time-exceeded-9--ok.pcap")
+set_tests_properties("icmp-time-exceeded-9--ok" PROPERTIES FIXTURES_SETUP "icmp-time-exceeded-9--ok-setup")
+set_tests_properties("icmp-time-exceeded-9--ok-diff" PROPERTIES FIXTURES_REQUIRED "icmp-time-exceeded-9--ok-setup")
+
+add_test(NAME "icmp-time-exceeded-10--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-time-exceeded(dip=10.20.30.40, dmac=11:22:33:44:55:66, code=0x42, payload=*65508)")
+set_tests_properties("icmp-time-exceeded-10--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-time-exceeded-10--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: error: Range of parameter violated")
+
+add_test(NAME "icmp-redirect-1--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect()")
+set_tests_properties("icmp-redirect-1--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-1--nok" PROPERTIES PASS_REGULAR_EXPRESSION "14:15: error: Missing parameter 'dip'")
+
+add_test(NAME "icmp-redirect-2--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40)")
+set_tests_properties("icmp-redirect-2--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-2--nok" PROPERTIES PASS_REGULAR_EXPRESSION "14:30: error: Missing parameter 'dmac'")
+
+add_test(NAME "icmp-redirect-3--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66)")
+set_tests_properties("icmp-redirect-3--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-3--nok" PROPERTIES PASS_REGULAR_EXPRESSION "14:54: error: Missing parameter 'gw'")
+
+add_test(NAME "icmp-redirect-4--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1)")
+set_tests_properties("icmp-redirect-4--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-4--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280500e437040302014500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-redirect-5--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0)")
+set_tests_properties("icmp-redirect-5--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-5--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280500e437040302014500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-redirect-6--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0x42)")
+set_tests_properties("icmp-redirect-6--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-6--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e280542e3f5040302014500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-redirect-7--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff)")
+set_tests_properties("icmp-redirect-7--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-7--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000380000000040014e84010203040a141e2805ffe338040302014500001c0000000040114e90010203040a141e28002a109200080000")
+
+add_test(NAME "icmp-redirect-8--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0x100)")
+set_tests_properties("icmp-redirect-8--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-8--nok" PROPERTIES PASS_REGULAR_EXPRESSION "73:77: error: Range of parameter violated")
+
+add_test(NAME "icmp-redirect-9--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff, payload=*)")
+set_tests_properties("icmp-redirect-9--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-9--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab08004500003c0000000040014e80010203040a141e2805ff02fc04030201000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+
+add_test(NAME "icmp-redirect-10--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "pcap" "-w" "${TEST_TMP_DIR}/icmp-redirect-10--ok.pcap" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff, payload=*65507)")
+set_tests_properties("icmp-redirect-10--ok" PROPERTIES FIXTURES_REQUIRED setup)
+add_test(NAME "icmp-redirect-10--ok-diff" COMMAND cmake -E compare_files "${TEST_TMP_DIR}/icmp-redirect-10--ok.pcap" "${REF_FILES_DIR}/icmp-redirect-10--ok.pcap")
+set_tests_properties("icmp-redirect-10--ok" PROPERTIES FIXTURES_SETUP "icmp-redirect-10--ok-setup")
+set_tests_properties("icmp-redirect-10--ok-diff" PROPERTIES FIXTURES_REQUIRED "icmp-redirect-10--ok-setup")
+
+add_test(NAME "icmp-redirect-11--nok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff, payload=*65508)")
+set_tests_properties("icmp-redirect-11--nok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-11--nok" PROPERTIES PASS_REGULAR_EXPRESSION "1:1: error: Range of parameter violated")
+
+add_test(NAME "icmp-redirect-12--ok" COMMAND "tcppump" "--predictable-random" "--myip4=1.2.3.4" "--myip6=1234::1" "--mymac=80:23:45:67:89:AB" "--mtu=1500" "-F" "hexstream" "-w" "-" "icmp-redirect(dip=10.20.30.40, dmac=11:22:33:44:55:66, gw=4.3.2.1, code=0xff, payload=<udp(sip=2.3.4.5, dip=3.4.5.6, sport=1234, dport=2345, payload=*)>)")
+set_tests_properties("icmp-redirect-12--ok" PROPERTIES FIXTURES_REQUIRED setup)
+set_tests_properties("icmp-redirect-12--ok" PROPERTIES PASS_REGULAR_EXPRESSION "1122334455668023456789ab0800450000580000000040014e64010203040a141e2805ff0248040302014500003c0000000040116ca0020304050304050604d209290028f290000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
